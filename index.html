@@ -94,8 +94,7 @@
        VIEW 1: หน้าเข้าสู่ระบบ (เลือกโหมด นักเรียน / คุณครู)
        ========================================================= -->
   <section id="loginView" class="flex-1 flex flex-col items-center justify-center p-4">
-    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-theme-soft overflow-hidden">
-      <!-- Top Cat Hero -->
+    <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-theme-soft overflow-hidden">
       <div class="bg-theme text-white p-6 text-center relative">
         <div id="loginLogo" class="w-20 h-20 mx-auto rounded-2xl bg-white p-1.5 shadow-lg flex items-center justify-center overflow-hidden cat-float"></div>
         <h1 id="loginSystemName" class="text-xl font-bold mt-3">Smart Classroom - ห้องเรียนอัจฉริยะ</h1>
@@ -112,21 +111,56 @@
         </button>
       </div>
 
-      <!-- Form: Student Login -->
+      <!-- Form: Student Login & First-Time Password Creation -->
       <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" class="p-5 pt-3 space-y-4">
         <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">เลือกห้องเรียนของนักเรียน *</label>
-          <select id="loginStudentRoom" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white focus:ring-2 focus:ring-orange-300 focus:outline-none">
-            <option value="">-- เลือกห้องเรียน --</option>
+          <label class="block text-xs font-medium text-gray-600 mb-1">1. เลือกชั้นเรียนของนักเรียน *</label>
+          <select id="loginStudentRoom" required onchange="onLoginRoomChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white focus:ring-2 focus:ring-orange-300 focus:outline-none">
+            <option value="">-- เลือกชั้นเรียน --</option>
+          </select>
+          <!-- แสดงรายชื่อวิชาในชั้นเรียนที่เลือก -->
+          <div id="loginRoomSubjectsBox" class="hidden mt-2 p-2.5 rounded-xl bg-orange-50 border border-orange-200 text-xs text-orange-800"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">2. เลือกรายชื่อนักเรียน *</label>
+          <select id="loginStudentSelect" required onchange="onLoginStudentSelect()" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white disabled:bg-gray-50 disabled:text-gray-400 focus:ring-2 focus:ring-orange-300 focus:outline-none">
+            <option value="">-- กรุณาเลือกชั้นเรียนก่อน --</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">เลขประจำตัวนักเรียน *</label>
-          <input id="loginStudentId" type="text" required placeholder="เช่น 2995, 02900 หรือ M4101"
+
+        <!-- กล่องกรอกรหัสผ่าน (เข้าใช้งานปกติ) -->
+        <div id="studentPassExistingBox" class="hidden space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-medium text-gray-600">3. กรอกรหัสผ่านส่วนตัวของนักเรียน *</label>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">🔒 ตั้งรหัสผ่านแล้ว</span>
+          </div>
+          <input id="loginStudentPass" type="password" placeholder="กรอกรหัสผ่านที่คุณตั้งไว้"
             class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 focus:outline-none">
-          <p class="text-[11px] text-gray-400 mt-1">นักเรียนจะเห็นเฉพาะคะแนน เกรด งานที่สั่ง และเวลาเรียนของตัวเองเท่านั้น</p>
+          <p class="text-[11px] text-gray-400">หากลืมรหัสผ่าน สามารถแจ้งคุณครูเพื่อดูหรือตั้งรหัสผ่านใหม่ได้ครับ</p>
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl btn-theme font-semibold text-sm shadow-md">
+
+        <!-- กล่องสร้างรหัสผ่าน (สำหรับนักเรียนที่เข้าครั้งแรก) -->
+        <div id="studentPassCreateBox" class="hidden p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-800">🆕 เข้าใช้งานครั้งแรก — สร้างรหัสผ่านส่วนตัว</span>
+          </div>
+          <p class="text-[11px] text-amber-700">ตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร เพื่อใช้เข้าดูคะแนนและงานของตัวเองในครั้งถัดไป</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-gray-700 mb-1">ตั้งรหัสผ่านใหม่ *</label>
+              <input id="createStudentPass1" type="password" minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร"
+                class="w-full px-3 py-2 rounded-xl border border-amber-300 text-sm bg-white focus:ring-2 focus:ring-orange-300 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-700 mb-1">ยืนยันรหัสผ่านอีกครั้ง *</label>
+              <input id="createStudentPass2" type="password" minlength="4" placeholder="พิมพ์รหัสผ่านเดิมซ้ำ"
+                class="w-full px-3 py-2 rounded-xl border border-amber-300 text-sm bg-white focus:ring-2 focus:ring-orange-300 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <button id="studentLoginSubmitBtn" type="submit" class="w-full py-3 rounded-xl btn-theme font-semibold text-sm shadow-md">
           🐾 เข้าสู่ห้องเรียนของฉัน
         </button>
       </form>
@@ -137,7 +171,7 @@
           <label class="block text-xs font-medium text-gray-600 mb-1">รหัสผ่านคุณครู (PIN) *</label>
           <input id="loginTeacherPin" type="password" required placeholder="กรอกรหัสผ่านคุณครู (ค่าเริ่มต้น 1234)"
             class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-center tracking-widest focus:ring-2 focus:ring-orange-300 focus:outline-none">
-          <p class="text-[11px] text-gray-400 mt-1 text-center">สามารถเปลี่ยนรหัสผ่านได้ที่เมนู "ตั้งค่าระบบ" หรือในชีต Settings</p>
+          <p class="text-[11px] text-gray-400 mt-1 text-center">เปลี่ยนรหัสผ่านคุณครูได้ที่เมนู "⚙️ ตั้งค่า" หรือในชีต Settings</p>
         </div>
         <button type="submit" class="w-full py-3 rounded-xl btn-theme font-semibold text-sm shadow-md">
           🔐 เข้าสู่ระบบจัดการคุณครู
@@ -160,10 +194,11 @@
           <div id="stuHeaderLogo" class="w-11 h-11 rounded-2xl bg-white p-1 shadow flex items-center justify-center overflow-hidden"></div>
           <div>
             <h1 id="stuSystemName" class="text-base sm:text-lg font-bold leading-tight">Smart Classroom</h1>
-            <p id="stuWelcomeText" class="text-xs text-white/90">ยินดีต้อนรับนักเรียน</p>
+            <p id="stuWelcomeText" class="text-xs text-white/90">ห้องเรียนออนไลน์สำหรับนักเรียน</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <button onclick="openStudentChangePassModal()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🔑 เปลี่ยนรหัสผ่าน</button>
           <button onclick="refreshStudentData()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🔄 รีเฟรช</button>
           <button onclick="logout()" class="px-3.5 py-1.5 rounded-xl bg-white text-theme font-semibold text-xs shadow">🚪 ออกจากระบบ</button>
         </div>
@@ -171,21 +206,36 @@
     </header>
 
     <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
-      <!-- Student Profile & Subject Switcher -->
-      <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-theme-soft flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-14 h-14 rounded-2xl bg-theme-light flex items-center justify-center text-3xl">🐱</div>
-          <div>
-            <span id="stuProfileRoom" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-theme text-white">ห้อง</span>
-            <h2 id="stuProfileName" class="text-lg sm:text-xl font-bold text-gray-800 mt-1">-</h2>
-            <p class="text-xs text-gray-500">เลขที่ <span id="stuProfileNo">-</span> • เลขประจำตัว <span id="stuProfileId" class="font-mono font-semibold">-</span></p>
+      <!-- การ์ดข้อมูลนักเรียน ชั้นเรียน และรายวิชาทั้งหมดที่เรียน -->
+      <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-theme-soft space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl bg-theme-light flex items-center justify-center text-3xl shrink-0">🐱</div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="stuProfileRoom" class="px-3 py-0.5 rounded-full text-xs font-bold bg-theme text-white">ชั้นเรียน</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">เลขที่ <strong id="stuProfileNo">-</strong></span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-gray-100 text-gray-700">รหัส <strong id="stuProfileId">-</strong></span>
+              </div>
+              <h2 id="stuProfileName" class="text-xl sm:text-2xl font-bold text-gray-800 mt-1">-</h2>
+            </div>
           </div>
         </div>
-        <div>
-          <p class="text-[11px] text-gray-500 mb-1.5">รายวิชาที่ลงทะเบียนเรียน:</p>
-          <div id="stuCoursePills" class="flex flex-wrap gap-2"></div>
+
+        <!-- การ์ดเลือกดูรายวิชาทั้งหมดของนักเรียน -->
+        <div class="pt-3 border-t border-orange-100">
+          <p class="text-xs font-semibold text-gray-600 mb-2">📚 รายวิชาที่ลงทะเบียนเรียนในชั้น <span id="stuEnrolledRoomLabel" class="text-theme">-</span> (คลิกเลือกวิชาเพื่อดูรายละเอียด):</p>
+          <div id="stuCourseCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
       </section>
+
+      <!-- แถบแสดงวิชาและชั้นเรียนที่กำลังเปิดดูอยู่ -->
+      <div class="bg-theme-light border border-theme-soft rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div>
+          กำลังดูข้อมูล: <strong id="stuActiveBannerSubject" class="text-theme">-</strong> • ชั้น <strong id="stuActiveBannerRoom">-</strong>
+        </div>
+        <div class="text-gray-600">ผู้เรียน: <strong id="stuActiveBannerName">-</strong></div>
+      </div>
 
       <!-- Student 3 Feature Tabs -->
       <div class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl shadow-sm border border-theme-soft">
@@ -199,8 +249,9 @@
         <div id="stuPrintableCard" class="space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-dashed border-orange-200">
             <div>
-              <p class="text-xs text-gray-500">สรุปผลการเรียนรายวิชา</p>
-              <h3 id="stuScoreSubject" class="text-xl font-bold text-gray-800">-</h3>
+              <span id="stuCardRoomPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-700">ชั้น -</span>
+              <h3 id="stuScoreSubject" class="text-xl font-bold text-gray-800 mt-1">-</h3>
+              <p id="stuCardStudentLine" class="text-xs text-gray-600 mt-0.5">-</p>
               <p id="stuScoreWeights" class="text-xs text-theme mt-0.5">-</p>
             </div>
             <div class="flex items-center gap-3">
@@ -323,7 +374,6 @@
 
       <!-- Teacher Main Content -->
       <main class="flex-1 min-w-0 space-y-4">
-        <!-- Active Course Header + 3 Teacher Mode Tabs -->
         <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-theme-soft space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -333,7 +383,8 @@
               </div>
               <h2 id="activeCourseTitle" class="text-lg sm:text-xl font-bold text-gray-800 mt-1">-</h2>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="openPasswordManagerModal()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm">🔑 รหัสผ่านนักเรียน</button>
               <button onclick="openStudentModal('add')" class="px-3.5 py-2 rounded-xl btn-theme text-xs sm:text-sm font-semibold shadow-sm">➕ เพิ่มนักเรียน</button>
               <button onclick="openAssignmentModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm">📝 สั่งงานใหม่</button>
             </div>
@@ -348,7 +399,6 @@
 
         <!-- ===== TEACHER TAB 1: คะแนนและเกรด ===== -->
         <div id="teaPanelScores" class="space-y-4">
-          <!-- KPI -->
           <section class="grid grid-cols-2 xl:grid-cols-4 gap-3">
             <div class="bg-white rounded-2xl p-3.5 border border-theme-soft flex items-center justify-between">
               <div><p class="text-xs text-gray-500">นักเรียน</p><p id="statTotal" class="text-2xl font-bold text-gray-800">0</p></div>
@@ -368,7 +418,6 @@
             </div>
           </section>
 
-          <!-- 8 Grades Strip -->
           <section class="bg-white rounded-2xl p-4 border border-theme-soft">
             <div class="flex items-center justify-between mb-2">
               <h3 class="text-xs font-semibold text-gray-700">🎓 สรุปเกรด 8 ระดับ (คลิกเพื่อกรอง)</h3>
@@ -377,7 +426,7 @@
             <div id="gradeSummaryGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
           </section>
 
-          <!-- Search + Quick Edit Controls -->
+          <!-- Search + Quick Edit + Toggle Show Passwords -->
           <section class="bg-white rounded-2xl p-3.5 border border-theme-soft flex flex-wrap gap-2.5 items-center justify-between">
             <div class="flex flex-1 gap-2 min-w-[240px]">
               <input id="searchInput" type="text" oninput="renderScoreTable()" placeholder="🔍 ค้นหาชื่อ หรือ เลขประจำตัว..."
@@ -389,7 +438,10 @@
                 <option value="1">เกรด 1</option><option value="0">เกรด 0</option>
               </select>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="btnToggleShowPass" onclick="toggleShowPasswords()" class="px-3 py-2 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 font-semibold text-xs transition">
+                👁️ แสดงรหัสผ่าน
+              </button>
               <button id="btnToggleQuickEdit" onclick="toggleQuickEdit()" class="px-3.5 py-2 rounded-xl border-2 border-theme text-theme hover:bg-theme-light font-semibold text-xs transition">
                 ⚡ โหมดกรอกคะแนนด่วน
               </button>
@@ -416,6 +468,7 @@
                     <th class="px-1.5 py-3 text-center">ปลายภาค<br><span id="thMaxFin" class="text-[10px] text-gray-500">(20)</span></th>
                     <th class="px-2 py-3 text-center font-bold">รวม</th>
                     <th class="px-2 py-3 text-center">เกรด</th>
+                    <th class="px-2 py-3 text-center">รหัสผ่าน</th>
                     <th class="px-3 py-3 text-center">จัดการ</th>
                   </tr>
                 </thead>
@@ -457,7 +510,6 @@
             </div>
           </section>
 
-          <!-- Daily Attendance Table -->
           <section id="attDailyBox" class="bg-white rounded-2xl shadow-sm border border-theme-soft overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-left">
@@ -475,7 +527,6 @@
             </div>
           </section>
 
-          <!-- Summary Attendance Table -->
           <section id="attSummaryBox" class="hidden bg-white rounded-2xl shadow-sm border border-theme-soft overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-left">
@@ -517,7 +568,7 @@
        MODALS
        ========================================================= -->
 
-  <!-- Modal 1: เพิ่ม/แก้ไขนักเรียน -->
+  <!-- Modal 1: เพิ่ม/แก้ไขนักเรียน (รวมดูและเปลี่ยนรหัสผ่านนักเรียน) -->
   <div id="studentModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden">
       <div class="bg-theme text-white px-6 py-4 flex items-center justify-between">
@@ -543,6 +594,18 @@
           </div>
         </div>
         <div><label class="block text-xs text-gray-600 mb-1">ชื่อ-นามสกุล *</label><input id="fName" type="text" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm"></div>
+
+        <!-- ช่องดูและเปลี่ยนรหัสผ่านนักเรียน -->
+        <div class="bg-sky-50/70 rounded-2xl p-3.5 border border-sky-200">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-sky-800">🔑 รหัสผ่านเข้าห้องเรียนของนักเรียน</label>
+            <button type="button" onclick="document.getElementById('fStudentPassword').value=''" class="text-[11px] text-red-600 hover:underline">ล้างรหัสผ่าน (ให้นักเรียนตั้งใหม่)</button>
+          </div>
+          <input id="fStudentPassword" type="text" placeholder="ยังไม่ได้ตั้งรหัสผ่าน (หรือพิมพ์รหัสผ่านใหม่ที่นี่)"
+            class="w-full px-3 py-2 rounded-xl border border-sky-200 text-sm font-mono bg-white">
+          <p class="text-[11px] text-sky-700 mt-1">หากเว้นว่างไว้ นักเรียนจะต้องสร้างรหัสผ่านเองเมื่อเข้าสู่ระบบครั้งถัดไป</p>
+        </div>
+
         <div class="bg-theme-light rounded-2xl p-4 border border-theme-soft space-y-3">
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
             <div><label class="block text-[11px] text-gray-600 mb-1">ก่อนกลาง (<span id="lblMaxPre">20</span>)</label><input id="fPre" type="number" min="0" step="0.5" value="0" oninput="updateLivePreview()" class="w-full px-2 py-2 rounded-xl border border-orange-200 text-center font-semibold text-sm bg-white"></div>
@@ -567,7 +630,70 @@
     </div>
   </div>
 
-  <!-- Modal 2: สั่งงาน / แก้ไขงาน -->
+  <!-- Modal 2: จัดการรหัสผ่านนักเรียนทั้งห้อง (ฝั่งคุณครู) -->
+  <div id="passwordManagerModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[86vh]">
+      <div class="bg-sky-600 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">🔑 จัดการรหัสผ่านนักเรียน</h3>
+          <p id="pmSubtitle" class="text-xs text-sky-100">ดู เปลี่ยน หรือรีเซ็ตรหัสผ่านของนักเรียนแต่ละคน</p>
+        </div>
+        <button onclick="closeModal('passwordManagerModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <div class="p-4 border-b border-gray-100 bg-sky-50/40 flex flex-wrap gap-2 items-center justify-between">
+        <select id="pmRoomFilter" onchange="renderPasswordManagerList()" class="px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold bg-white"></select>
+        <input id="pmSearchInput" type="text" oninput="renderPasswordManagerList()" placeholder="🔍 ค้นหาชื่อ หรือ รหัสประจำตัว..." class="px-3 py-1.5 rounded-xl border border-gray-200 text-xs flex-1 min-w-[180px]">
+      </div>
+      <div class="overflow-y-auto flex-1">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-gray-50 text-gray-600 border-b sticky top-0">
+            <tr>
+              <th class="px-3 py-2.5 text-center">ที่</th>
+              <th class="px-3 py-2.5">ชั้น</th>
+              <th class="px-3 py-2.5">รหัส</th>
+              <th class="px-3 py-2.5">ชื่อ-นามสกุล</th>
+              <th class="px-3 py-2.5 text-center">รหัสผ่านปัจจุบัน</th>
+              <th class="px-3 py-2.5 text-center">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="pmTableBody" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3 bg-gray-50 border-t flex justify-end">
+        <button onclick="closeModal('passwordManagerModal')" class="px-4 py-1.5 rounded-xl border bg-white text-gray-600 text-xs font-semibold">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: นักเรียนเปลี่ยนรหัสผ่านของตนเอง -->
+  <div id="studentChangePassModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-theme text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">🔑 เปลี่ยนรหัสผ่านของฉัน</h3>
+        <button onclick="closeModal('studentChangePassModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="handleStudentChangePass(event)" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs text-gray-600 mb-1">รหัสผ่านเดิม *</label>
+          <input id="stuOldPass" type="password" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-600 mb-1">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร) *</label>
+          <input id="stuNewPass1" type="password" minlength="4" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-600 mb-1">ยืนยันรหัสผ่านใหม่อีกครั้ง *</label>
+          <input id="stuNewPass2" type="password" minlength="4" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('studentChangePassModal')" class="px-4 py-2 rounded-xl border text-gray-600 text-sm">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl btn-theme text-sm font-semibold shadow">💾 บันทึกรหัสผ่านใหม่</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: สั่งงาน / แก้ไขงาน -->
   <div id="assignmentModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
       <div class="bg-theme text-white px-6 py-4 flex items-center justify-between">
@@ -630,7 +756,7 @@
     </div>
   </div>
 
-  <!-- Modal 3: ใบสรุปผลรายบุคคล (ฝั่งครู) -->
+  <!-- Modal 5: ใบสรุปผลรายบุคคล (ฝั่งครู) -->
   <div id="reportModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div id="teacherPrintableReport" class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
       <div class="bg-theme text-white px-6 py-4 flex items-center justify-between">
@@ -670,7 +796,7 @@
     </div>
   </div>
 
-  <!-- Modal 4: ตั้งค่าระบบ + เปลี่ยนรหัสผ่านคุณครู -->
+  <!-- Modal 6: ตั้งค่าระบบ + เปลี่ยนรหัสผ่านคุณครู -->
   <div id="settingsModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
       <div class="bg-theme text-white px-6 py-4 flex items-center justify-between">
@@ -710,48 +836,51 @@
     </div>
   </div>
 
-<script>
-  // วาง URL เว็บแอปจาก Google Apps Script (ที่ลงท้ายด้วย /exec)
-  const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx40805CxtIoU9POzT9z5XdIS9YWfdsZUzCgTxxTPNhVcgqf3ZV-fjKQNRP_f4OaeGO2A/exec';
+  <!-- =========================================================
+       ตัวเชื่อม API สำหรับ Vercel (วาง URL เว็บแอปจาก Apps Script ที่นี่)
+       ========================================================= -->
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx40805CxtIoU9POzT9z5XdIS9YWfdsZUzCgTxxTPNhVcgqf3ZV-fjKQNRP_f4OaeGO2A/exec';
 
-  // ตัวเชื่อมอัตโนมัติ: เมื่อเปิดบน Vercel จะส่งข้อมูลไปที่ Google Sheets ผ่าน API แทน google.script.run
-  if (typeof google === 'undefined' || !google.script || !google.script.run) {
-    window.google = window.google || {};
-    window.google.script = window.google.script || {};
-    const createRunner = (onSuccess, onFailure) => new Proxy({}, {
-      get(_, prop) {
-        if (prop === 'withSuccessHandler') return (fn) => createRunner(fn, onFailure);
-        if (prop === 'withFailureHandler') return (fn) => createRunner(onSuccess, fn);
-        return (...args) => {
-          if (!GAS_API_URL || GAS_API_URL.indexOf('https://script.google.com') !== 0) {
-            if (onFailure) onFailure(new Error('ยังไม่ได้ใส่ URL เว็บแอปของ Apps Script ในตัวแปร GAS_API_URL'));
-            return;
-          }
-          // ใช้ text/plain เพื่อเลี่ยง CORS Preflight ของ Google Apps Script
-          fetch(GAS_API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: prop, args: args }),
-            redirect: 'follow'
-          })
-          .then(res => res.json())
-          .then(json => {
-            if (json && json.ok) {
-              if (onSuccess) onSuccess(json.data);
-            } else {
-              if (onFailure) onFailure(new Error((json && json.error) || 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้'));
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      window.google = window.google || {};
+      window.google.script = window.google.script || {};
+      const createRunner = (onSuccess, onFailure) => new Proxy({}, {
+        get(_, prop) {
+          if (prop === 'withSuccessHandler') return (fn) => createRunner(fn, onFailure);
+          if (prop === 'withFailureHandler') return (fn) => createRunner(onSuccess, fn);
+          return (...args) => {
+            if (!GAS_API_URL || GAS_API_URL.indexOf('https://script.google.com') !== 0) {
+              if (onFailure) onFailure(new Error('ยังไม่ได้ใส่ URL เว็บแอปของ Apps Script ในตัวแปร GAS_API_URL'));
+              return;
             }
-          })
-          .catch(err => {
-            if (onFailure) onFailure(err);
-          });
-        };
-      }
-    });
-    window.google.script.run = createRunner(null, null);
-  }
-</script>
+            fetch(GAS_API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: prop, args: args }),
+              redirect: 'follow'
+            })
+            .then(res => res.json())
+            .then(json => {
+              if (json && json.ok) {
+                if (onSuccess) onSuccess(json.data);
+              } else {
+                if (onFailure) onFailure(new Error((json && json.error) || 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้'));
+              }
+            })
+            .catch(err => {
+              if (onFailure) onFailure(err);
+            });
+          };
+        }
+      });
+      window.google.script.run = createRunner(null, null);
+    }
+  </script>
 
+  <!-- =========================================================
+       สคริปต์หลักของระบบ Smart Classroom
+       ========================================================= -->
   <script>
     const ORANGE_CAT_SVG = `
       <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -785,6 +914,8 @@
       '0':   'เมี้ยว~ ตอนนี้คะแนนยังไม่ครบหรือยังไม่ถึงเกณฑ์ มาส่งงานและสอบเพิ่มเติมกับครูได้นะ!'
     };
 
+    let portalData = { settings: {}, rooms: [], courses: [], roster: [] };
+    let selectedLoginStudent = null;
     let teacherPin = '';
     let teacherState = { settings: {}, courses: [], students: [], attendance: [], assignments: [], sheetUrl: '' };
     let studentState = null;
@@ -792,9 +923,10 @@
     let selectedCourseId = '';
     let activeTeacherTab = 'scores';
     let quickEditMode = false;
+    let showStudentPasswords = false;
     let dirtyMap = {};
     let attSubMode = 'daily';
-    let attDraft = {}; // studentId -> { status, note, studentName }
+    let attDraft = {};
 
     document.addEventListener('DOMContentLoaded', function() {
       document.getElementById('loadingCat').innerHTML = ORANGE_CAT_SVG;
@@ -848,20 +980,16 @@
       });
     }
 
-    // ---------- Portal Init & Auth ----------
+    // ---------- Portal Init & Student Login / Create Password ----------
     function initPortal() {
-      if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        showLoading(false);
-        Swal.fire('แจ้งเตือน', 'กรุณาเปิดผ่านลิงก์ Web App ที่ Deploy จาก Google Apps Script', 'warning');
-        return;
-      }
       showLoading(true, 'เมี้ยว~ กำลังเปิดประตูห้องเรียน...');
       google.script.run
         .withSuccessHandler(function(info) {
-          applyBranding(info.settings);
+          portalData = info || { settings: {}, rooms: [], courses: [], roster: [] };
+          applyBranding(portalData.settings);
           const sel = document.getElementById('loginStudentRoom');
-          sel.innerHTML = '<option value="">-- เลือกห้องเรียน --</option>' +
-            (info.rooms || []).map(r => '<option value="' + escapeHtml(r) + '">' + escapeHtml(r) + '</option>').join('');
+          sel.innerHTML = '<option value="">-- เลือกชั้นเรียน --</option>' +
+            (portalData.rooms || []).map(r => '<option value="' + escapeHtml(r) + '">ชั้น ' + escapeHtml(r) + '</option>').join('');
           showView('loginView');
           showLoading(false);
         })
@@ -870,6 +998,128 @@
           Swal.fire('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้', 'error');
         })
         .getPublicPortalInfo();
+    }
+
+    function onLoginRoomChange() {
+      const room = document.getElementById('loginStudentRoom').value;
+      const stuSel = document.getElementById('loginStudentSelect');
+      const subjBox = document.getElementById('loginRoomSubjectsBox');
+      selectedLoginStudent = null;
+      document.getElementById('studentPassExistingBox').classList.add('hidden');
+      document.getElementById('studentPassCreateBox').classList.add('hidden');
+
+      if (!room) {
+        subjBox.classList.add('hidden');
+        stuSel.disabled = true;
+        stuSel.innerHTML = '<option value="">-- กรุณาเลือกชั้นเรียนก่อน --</option>';
+        return;
+      }
+
+      // แสดงชื่อวิชาทั้งหมดในชั้นเรียนนี้
+      const roomCourses = (portalData.courses || []).filter(c => c.room === room);
+      if (roomCourses.length > 0) {
+        subjBox.innerHTML = '📚 <strong>รายวิชาในชั้น ' + escapeHtml(room) + ':</strong> ' +
+          roomCourses.map(c => 'วิชา' + escapeHtml(c.subject)).join(' , ');
+        subjBox.classList.remove('hidden');
+      } else {
+        subjBox.classList.add('hidden');
+      }
+
+      // โหลดรายชื่อนักเรียนในชั้นเรียนนั้น
+      const roomStudents = (portalData.roster || []).filter(s => s.room === room);
+      stuSel.disabled = false;
+      stuSel.innerHTML = '<option value="">-- เลือกรายชื่อนักเรียน (' + roomStudents.length + ' คน) --</option>' +
+        roomStudents.map(s => {
+          const badge = s.hasPassword ? '🔒' : '🆕';
+          return '<option value="' + escapeHtml(s.id) + '">' + badge + ' เลขที่ ' + escapeHtml(s.no) + ' • ' +
+            escapeHtml(s.prefix) + escapeHtml(s.name) + ' (รหัส ' + escapeHtml(s.id) + ')</option>';
+        }).join('');
+    }
+
+    function onLoginStudentSelect() {
+      const room = document.getElementById('loginStudentRoom').value;
+      const sid = document.getElementById('loginStudentSelect').value;
+      const existBox = document.getElementById('studentPassExistingBox');
+      const createBox = document.getElementById('studentPassCreateBox');
+      const btn = document.getElementById('studentLoginSubmitBtn');
+
+      document.getElementById('loginStudentPass').value = '';
+      document.getElementById('createStudentPass1').value = '';
+      document.getElementById('createStudentPass2').value = '';
+
+      if (!room || !sid) {
+        selectedLoginStudent = null;
+        existBox.classList.add('hidden');
+        createBox.classList.add('hidden');
+        btn.textContent = '🐾 เข้าสู่ห้องเรียนของฉัน';
+        return;
+      }
+
+      selectedLoginStudent = (portalData.roster || []).find(s => s.room === room && s.id === sid) || null;
+      if (!selectedLoginStudent) return;
+
+      if (selectedLoginStudent.hasPassword) {
+        existBox.classList.remove('hidden');
+        createBox.classList.add('hidden');
+        btn.textContent = '🐾 เข้าสู่ห้องเรียนของฉัน';
+      } else {
+        existBox.classList.add('hidden');
+        createBox.classList.remove('hidden');
+        btn.textContent = '🔐 สร้างรหัสผ่านและเข้าสู่ห้องเรียน';
+      }
+    }
+
+    function handleStudentLogin(e) {
+      e.preventDefault();
+      const room = document.getElementById('loginStudentRoom').value;
+      const sid = document.getElementById('loginStudentSelect').value;
+      if (!room || !sid || !selectedLoginStudent) {
+        Swal.fire('ข้อมูลไม่ครบ', 'กรุณาเลือกชั้นเรียนและรายชื่อนักเรียน', 'warning');
+        return;
+      }
+
+      const isCreateMode = !selectedLoginStudent.hasPassword;
+      let pass = '';
+      if (isCreateMode) {
+        const p1 = document.getElementById('createStudentPass1').value.trim();
+        const p2 = document.getElementById('createStudentPass2').value.trim();
+        if (p1.length < 4) {
+          Swal.fire('รหัสผ่านสั้นเกินไป', 'กรุณาตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร', 'warning');
+          return;
+        }
+        if (p1 !== p2) {
+          Swal.fire('รหัสผ่านไม่ตรงกัน', 'กรุณากรอกรหัสผ่านทั้ง 2 ช่องให้ตรงกัน', 'warning');
+          return;
+        }
+        pass = p1;
+      } else {
+        pass = document.getElementById('loginStudentPass').value.trim();
+        if (!pass) {
+          Swal.fire('กรอกรหัสผ่าน', 'กรุณากรอกรหัสผ่านส่วนตัวของนักเรียน', 'warning');
+          return;
+        }
+      }
+
+      showLoading(true, isCreateMode ? 'กำลังบันทึกรหัสผ่านและเปิดห้องเรียน...' : 'กำลังตรวจสอบรหัสผ่านและเปิดห้องเรียน...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          studentState = res;
+          // อัปเดตสถานะใน portalData ว่าตั้งรหัสผ่านแล้ว
+          if (selectedLoginStudent) selectedLoginStudent.hasPassword = true;
+          applyBranding(res.settings);
+          studentActiveCourseId = (res.courses && res.courses.length) ? res.courses[0].courseId : '';
+          renderStudentPortal();
+          showView('studentView');
+          showLoading(false);
+          if (isCreateMode) {
+            Swal.fire({ icon: 'success', title: 'สร้างรหัสผ่านสำเร็จ! 🐱', text: 'จดจำรหัสผ่านนี้ไว้ใช้เข้าดูคะแนนในครั้งต่อไปนะ', timer: 2000, showConfirmButton: false });
+          }
+        })
+        .withFailureHandler(function(err) {
+          showLoading(false);
+          Swal.fire('ไม่สามารถเข้าสู่ระบบได้', err.message || 'ตรวจสอบข้อมูลอีกครั้ง', 'error');
+        })
+        .studentLogin(room, sid, pass, isCreateMode);
     }
 
     function showView(viewId) {
@@ -892,47 +1142,61 @@
       dirtyMap = {};
       quickEditMode = false;
       document.getElementById('loginTeacherPin').value = '';
-      showView('loginView');
+      initPortal();
     }
 
     // =========================================================
     // STUDENT PORTAL LOGIC
     // =========================================================
-    function handleStudentLogin(e) {
-      e.preventDefault();
-      const room = document.getElementById('loginStudentRoom').value;
-      const sid = document.getElementById('loginStudentId').value.trim();
-      showLoading(true, 'กำลังเปิดห้องเรียนของนักเรียน...');
-      google.script.run
-        .withSuccessHandler(function(res) {
-          studentState = res;
-          applyBranding(res.settings);
-          studentActiveCourseId = (res.courses && res.courses.length) ? res.courses[0].courseId : '';
-          renderStudentPortal();
-          showView('studentView');
-          showLoading(false);
-        })
-        .withFailureHandler(function(err) {
-          showLoading(false);
-          Swal.fire('ไม่พบข้อมูล', err.message || 'ตรวจสอบห้องเรียนและเลขประจำตัวอีกครั้ง', 'error');
-        })
-        .studentLogin(room, sid);
-    }
-
     function refreshStudentData() {
       if (!studentState || !studentState.profile) return;
-      showLoading(true, 'กำลังอัปเดตข้อมูลล่าสุด...');
+      // ดึงข้อมูลหน้าพอร์ทัลใหม่หรือให้ผู้ใช้กดรีเฟรชผ่านการตรวจสอบสิทธิ์
+      Swal.fire({
+        title: 'ยืนยันรหัสผ่านเพื่อรีเฟรชข้อมูลล่าสุด',
+        input: 'password',
+        inputPlaceholder: 'กรอกรหัสผ่านของนักเรียน',
+        showCancelButton: true,
+        confirmButtonText: 'อัปเดตข้อมูล',
+        cancelButtonText: 'ยกเลิก'
+      }).then(r => {
+        if (!r.isConfirmed || !r.value) return;
+        showLoading(true, 'กำลังอัปเดตข้อมูลล่าสุด...');
+        google.script.run
+          .withSuccessHandler(function(res) {
+            studentState = res;
+            renderStudentPortal();
+            showLoading(false);
+          })
+          .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
+          .studentLogin(studentState.profile.room, studentState.profile.id, r.value.trim(), false);
+      });
+    }
+
+    function openStudentChangePassModal() {
+      document.getElementById('stuOldPass').value = '';
+      document.getElementById('stuNewPass1').value = '';
+      document.getElementById('stuNewPass2').value = '';
+      openModal('studentChangePassModal');
+    }
+
+    function handleStudentChangePass(e) {
+      e.preventDefault();
+      const oldP = document.getElementById('stuOldPass').value.trim();
+      const p1 = document.getElementById('stuNewPass1').value.trim();
+      const p2 = document.getElementById('stuNewPass2').value.trim();
+      if (p1 !== p2) {
+        Swal.fire('รหัสผ่านไม่ตรงกัน', 'กรุณากรอกรหัสผ่านใหม่ทั้ง 2 ช่องให้ตรงกัน', 'warning');
+        return;
+      }
+      closeModal('studentChangePassModal');
+      showLoading(true, 'กำลังบันทึกรหัสผ่านใหม่...');
       google.script.run
-        .withSuccessHandler(function(res) {
-          studentState = res;
-          renderStudentPortal();
+        .withSuccessHandler(function() {
           showLoading(false);
+          Swal.fire({ icon: 'success', title: 'เปลี่ยนรหัสผ่านเรียบร้อย 🐱', timer: 1500, showConfirmButton: false });
         })
-        .withFailureHandler(function(err) {
-          showLoading(false);
-          Swal.fire('ผิดพลาด', err.message, 'error');
-        })
-        .studentLogin(studentState.profile.room, studentState.profile.id);
+        .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
+        .changeStudentPassword(studentState.profile.room, studentState.profile.id, oldP, p1);
     }
 
     function switchStudentTab(tab) {
@@ -951,25 +1215,43 @@
 
     function renderStudentPortal() {
       const p = studentState.profile;
-      document.getElementById('stuWelcomeText').textContent = 'ห้อง ' + p.room + ' • ' + p.prefix + p.name;
-      document.getElementById('stuProfileRoom').textContent = 'ห้องเรียน ' + p.room;
-      document.getElementById('stuProfileName').textContent = p.prefix + p.name;
+      const fullName = p.prefix + p.name;
+      document.getElementById('stuWelcomeText').textContent = 'ชั้น ' + p.room + ' • ' + fullName;
+      document.getElementById('stuProfileRoom').textContent = 'ชั้นเรียน ' + p.room;
+      document.getElementById('stuProfileName').textContent = fullName;
       document.getElementById('stuProfileNo').textContent = p.no || '-';
       document.getElementById('stuProfileId').textContent = p.id;
+      document.getElementById('stuEnrolledRoomLabel').textContent = p.room;
 
-      // Course Pills
-      document.getElementById('stuCoursePills').innerHTML = (studentState.courses || []).map(c => {
+      // การ์ดแสดงชื่อวิชาทั้งหมดที่นักเรียนคนนี้เรียน (พร้อมคะแนนรวมและเกรด)
+      document.getElementById('stuCourseCardsGrid').innerHTML = (studentState.courses || []).map(c => {
         const active = c.courseId === studentActiveCourseId;
-        return '<button onclick="selectStudentCourse(\'' + c.courseId + '\')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition ' +
-          (active ? 'nav-active border-transparent' : 'bg-white text-gray-700 border-orange-200 hover:bg-orange-50') + '">' +
-          '📘 ' + escapeHtml(c.subject) + '</button>';
+        const r = (studentState.records || []).find(item => item.courseId === c.courseId) || { total: 0, grade: '0' };
+        return `
+          <button onclick="selectStudentCourse('${c.courseId}')" class="text-left p-3.5 rounded-2xl border-2 transition flex items-center justify-between gap-3 ${active ? 'border-theme bg-theme-light shadow-sm' : 'border-gray-100 bg-gray-50/70 hover:bg-orange-50/60'}">
+            <div class="min-w-0">
+              <span class="text-[11px] font-semibold ${active ? 'text-theme' : 'text-gray-500'}">ชั้น ${escapeHtml(c.room)}</span>
+              <div class="text-sm font-bold text-gray-800 truncate">📘 วิชา${escapeHtml(c.subject)}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${getGradeStyle(r.grade)}">เกรด ${r.grade}</span>
+              <div class="text-[11px] text-gray-600 mt-0.5 font-semibold">${r.total}/100</div>
+            </div>
+          </button>`;
       }).join('');
 
-      const course = (studentState.courses || []).find(c => c.courseId === studentActiveCourseId) || { maxPre:20, maxPost:20, maxAff:10, maxMid:30, maxFin:20, subject:'-' };
+      const course = (studentState.courses || []).find(c => c.courseId === studentActiveCourseId) || { maxPre:20, maxPost:20, maxAff:10, maxMid:30, maxFin:20, subject:'-', room:p.room };
       const rec = (studentState.records || []).find(r => r.courseId === studentActiveCourseId) || { pre:0, post:0, aff:0, mid:0, fin:0, total:0, grade:'0' };
 
+      // แถบแสดงวิชา + ชั้นเรียน + ชื่อนักเรียนปัจจุบัน
+      document.getElementById('stuActiveBannerSubject').textContent = 'วิชา' + course.subject;
+      document.getElementById('stuActiveBannerRoom').textContent = p.room;
+      document.getElementById('stuActiveBannerName').textContent = fullName + ' (เลขที่ ' + (p.no || '-') + ')';
+
       // 1. Score Panel
-      document.getElementById('stuScoreSubject').textContent = 'วิชา' + course.subject + ' (' + p.room + ')';
+      document.getElementById('stuCardRoomPill').textContent = 'ชั้น ' + p.room;
+      document.getElementById('stuScoreSubject').textContent = 'วิชา' + course.subject;
+      document.getElementById('stuCardStudentLine').textContent = 'ผู้เรียน: ' + fullName + ' • เลขที่ ' + (p.no || '-') + ' • เลขประจำตัว ' + p.id;
       document.getElementById('stuScoreWeights').textContent = 'สัดส่วนเต็ม 100: ก่อนกลาง ' + course.maxPre + ' • หลังกลาง ' + course.maxPost + ' • จิตพิสัย ' + course.maxAff + ' • กลางภาค ' + course.maxMid + ' • ปลายภาค ' + course.maxFin;
       document.getElementById('stuGradeVal').textContent = rec.grade;
       document.getElementById('stuTotalVal').textContent = rec.total + ' / 100 คะแนน';
@@ -1004,7 +1286,8 @@
                 <span class="text-xs font-semibold text-theme">${escapeHtml(t.category)} (${t.maxScore} คะแนน)</span>
               </div>
               <h4 class="font-bold text-gray-800">${escapeHtml(t.title)}</h4>
-              <p class="text-xs text-gray-600 mt-1 whitespace-pre-line">${escapeHtml(t.description || 'ไม่มีรายละเอียดเพิ่มเติม')}</p>
+              <p class="text-[11px] text-gray-400">วิชา${escapeHtml(t.subject)} • ชั้น ${escapeHtml(t.room)}</p>
+              <p class="text-xs text-gray-600 mt-1.5 whitespace-pre-line">${escapeHtml(t.description || 'ไม่มีรายละเอียดเพิ่มเติม')}</p>
             </div>
             <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs">
               <span class="text-gray-500">📅 กำหนดส่ง: <strong class="text-gray-700">${escapeHtml(t.dueDate || 'ตามที่ครูนัดหมาย')}</strong></span>
@@ -1178,7 +1461,14 @@
       return (teacherState.students || []).filter(s => !selectedCourseId || s.courseId === selectedCourseId);
     }
 
-    // ---------- Teacher Tab 1: Scores ----------
+    // ---------- Teacher Tab 1: Scores & Passwords ----------
+    function toggleShowPasswords() {
+      showStudentPasswords = !showStudentPasswords;
+      const btn = document.getElementById('btnToggleShowPass');
+      btn.textContent = showStudentPasswords ? '🙈 ซ่อนรหัสผ่าน' : '👁️ แสดงรหัสผ่าน';
+      renderScoreTable();
+    }
+
     function renderDashboard() {
       const list = getScopedStudents();
       const count = list.length;
@@ -1290,6 +1580,12 @@
         const cell = (f, v, m) => quickEditMode
           ? '<input type="number" min="0" max="' + m + '" step="0.5" value="' + v + '" onchange="onInlineScoreChange(\'' + key + '\',\'' + f + '\',this)" class="score-inline">'
           : '<span class="' + (v > 0 ? 'font-medium text-gray-800' : 'text-gray-400') + '">' + v + '</span>';
+
+        const passBadge = s.password
+          ? '<button onclick="promptEditStudentPass(\'' + encodeURIComponent(s.room) + '\',\'' + encodeURIComponent(s.id) + '\',\'' + encodeURIComponent(s.prefix + s.name) + '\',\'' + encodeURIComponent(s.password) + '\')" title="คลิกเพื่อเปลี่ยนหรือรีเซ็ตรหัสผ่าน" class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">' +
+            (showStudentPasswords ? '🔑 ' + escapeHtml(s.password) : '🔑 ••••') + '</button>'
+          : '<button onclick="promptEditStudentPass(\'' + encodeURIComponent(s.room) + '\',\'' + encodeURIComponent(s.id) + '\',\'' + encodeURIComponent(s.prefix + s.name) + '\',\'\')" title="คลิกเพื่อตั้งรหัสผ่านให้นักเรียน" class="px-2 py-0.5 rounded-lg text-[11px] bg-gray-100 text-gray-400 hover:bg-gray-200">ยังไม่ตั้ง</button>';
+
         return `
           <tr class="hover:bg-orange-50/50">
             <td class="px-3 py-2 text-center text-xs text-gray-500">${escapeHtml(s.no)}</td>
@@ -1303,15 +1599,110 @@
             <td class="px-1 py-2 text-center">${cell('fin', cur.fin, c.maxFin)}</td>
             <td id="tot_${escapeHtml(s.recordId)}" class="px-2 py-2 text-center font-bold">${total}</td>
             <td class="px-2 py-2 text-center"><span id="grd_${escapeHtml(s.recordId)}" class="inline-block min-w-[40px] px-2 py-0.5 rounded-full text-xs font-bold border ${getGradeStyle(grd)}">${grd}</span></td>
+            <td class="px-2 py-2 text-center whitespace-nowrap">${passBadge}</td>
             <td class="px-3 py-2 whitespace-nowrap">
               <div class="flex justify-center gap-1">
-                <button onclick="openReportModal('${key}')" class="px-2 py-1 rounded-lg bg-theme-light text-theme text-xs">📄</button>
-                <button onclick="openStudentModal('edit','${key}')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs">✏️</button>
-                <button onclick="confirmDelete('${key}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 text-xs">🗑️</button>
+                <button onclick="openReportModal('${key}')" title="ใบสรุปผล" class="px-2 py-1 rounded-lg bg-theme-light text-theme text-xs">📄</button>
+                <button onclick="openStudentModal('edit','${key}')" title="แก้ไข" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs">✏️</button>
+                <button onclick="confirmDelete('${key}')" title="ลบ" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 text-xs">🗑️</button>
               </div>
             </td>
           </tr>`;
       }).join('');
+    }
+
+    // ---------- Teacher Password Manager Modal & Quick Edit ----------
+    function promptEditStudentPass(encRoom, encId, encName, encCurPass) {
+      const room = decodeURIComponent(encRoom);
+      const sid = decodeURIComponent(encId);
+      const fullName = decodeURIComponent(encName);
+      const curPass = decodeURIComponent(encCurPass);
+
+      Swal.fire({
+        title: '🔑 จัดการรหัสผ่านนักเรียน',
+        html: `<div class="text-left text-xs space-y-2">
+          <p><strong>นักเรียน:</strong> ${escapeHtml(fullName)} (ชั้น ${escapeHtml(room)} • รหัส ${escapeHtml(sid)})</p>
+          <p><strong>รหัสผ่านปัจจุบัน:</strong> <span class="font-mono font-bold text-sky-700">${curPass ? escapeHtml(curPass) : 'ยังไม่ตั้งรหัสผ่าน'}</span></p>
+          <p class="text-gray-500">พิมพ์รหัสผ่านใหม่ด้านล่าง (อย่างน้อย 4 ตัวอักษร) หรือปล่อยว่างแล้วกดบันทึกเพื่อรีเซ็ตให้นักเรียนตั้งรหัสผ่านใหม่เอง</p>
+        </div>`,
+        input: 'text',
+        inputValue: curPass,
+        inputPlaceholder: 'รหัสผ่านใหม่ หรือเว้นว่างเพื่อรีเซ็ต',
+        showCancelButton: true,
+        confirmButtonText: '💾 บันทึกรหัสผ่าน',
+        cancelButtonText: 'ยกเลิก'
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        const newPass = String(res.value || '').trim();
+        if (newPass !== '' && newPass.length < 4) {
+          Swal.fire('รหัสผ่านสั้นเกินไป', 'ต้องมีอย่างน้อย 4 ตัวอักษร หรือเว้นว่างเพื่อรีเซ็ต', 'warning');
+          return;
+        }
+        showLoading(true, 'กำลังอัปเดตรหัสผ่านนักเรียน...');
+        google.script.run
+          .withSuccessHandler(function(updatedState) {
+            teacherState = updatedState;
+            renderTeacherAll();
+            if (!document.getElementById('passwordManagerModal').classList.contains('hidden')) {
+              renderPasswordManagerList();
+            }
+            showLoading(false);
+            Swal.fire({ icon: 'success', title: newPass ? 'เปลี่ยนรหัสผ่านเรียบร้อย' : 'รีเซ็ตรหัสผ่านแล้ว', timer: 1300, showConfirmButton: false });
+          })
+          .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
+          .updateStudentPasswordByTeacher(teacherPin, room, sid, newPass);
+      });
+    }
+
+    function openPasswordManagerModal() {
+      const rooms = [...new Set((teacherState.courses || []).map(c => c.room))].sort();
+      const activeCourse = getCourseById(selectedCourseId);
+      const sel = document.getElementById('pmRoomFilter');
+      sel.innerHTML = '<option value="">ทุกชั้นเรียน</option>' +
+        rooms.map(r => '<option value="' + escapeHtml(r) + '">ชั้น ' + escapeHtml(r) + '</option>').join('');
+      if (activeCourse) sel.value = activeCourse.room;
+      document.getElementById('pmSearchInput').value = '';
+      renderPasswordManagerList();
+      openModal('passwordManagerModal');
+    }
+
+    function renderPasswordManagerList() {
+      const roomF = document.getElementById('pmRoomFilter').value;
+      const q = document.getElementById('pmSearchInput').value.trim().toLowerCase();
+
+      // รวมนักเรียนไม่ให้ซ้ำซ้อนกรณีเรียน 2 วิชาในห้องเดียวกัน
+      const seen = {};
+      const uniqueStudents = [];
+      (teacherState.students || []).forEach(s => {
+        const key = s.room + '_' + s.id;
+        if (!seen[key]) {
+          seen[key] = s;
+          uniqueStudents.push(s);
+        }
+      });
+
+      const filtered = uniqueStudents.filter(s => {
+        const mr = !roomF || s.room === roomF;
+        const mq = !q || s.id.toLowerCase().includes(q) || (s.prefix + s.name).toLowerCase().includes(q);
+        return mr && mq;
+      });
+
+      document.getElementById('pmTableBody').innerHTML = filtered.map(s => `
+        <tr class="hover:bg-sky-50/40">
+          <td class="px-3 py-2 text-center text-gray-500">${escapeHtml(s.no)}</td>
+          <td class="px-3 py-2 font-semibold text-orange-700">${escapeHtml(s.room)}</td>
+          <td class="px-3 py-2 font-mono text-gray-600">${escapeHtml(s.id)}</td>
+          <td class="px-3 py-2 font-medium text-gray-800">${escapeHtml(s.prefix)}${escapeHtml(s.name)}</td>
+          <td class="px-3 py-2 text-center">
+            ${s.password
+              ? '<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-mono font-bold">' + escapeHtml(s.password) + '</span>'
+              : '<span class="text-gray-400">ยังไม่ตั้งรหัส</span>'}
+          </td>
+          <td class="px-3 py-2 text-center">
+            <button onclick="promptEditStudentPass('${encodeURIComponent(s.room)}','${encodeURIComponent(s.id)}','${encodeURIComponent(s.prefix + s.name)}','${encodeURIComponent(s.password || '')}')"
+              class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold hover:bg-amber-200">✏️ แก้ไข</button>
+          </td>
+        </tr>`).join('');
     }
 
     // ---------- Teacher Tab 2: Attendance ----------
@@ -1612,6 +2003,7 @@
         document.getElementById('fId').value = s.id;
         document.getElementById('fPrefix').value = s.prefix || '';
         document.getElementById('fName').value = s.name;
+        document.getElementById('fStudentPassword').value = s.password || '';
         document.getElementById('fPre').value = s.pre; document.getElementById('fPost').value = s.post;
         document.getElementById('fAff').value = s.aff; document.getElementById('fMid').value = s.mid; document.getElementById('fFin').value = s.fin;
       } else {
@@ -1619,6 +2011,7 @@
         document.getElementById('formOriginalRecordId').value = '';
         document.getElementById('studentForm').reset();
         if (selectedCourseId) document.getElementById('fCourseId').value = selectedCourseId;
+        document.getElementById('fStudentPassword').value = '';
         ['fPre','fPost','fAff','fMid','fFin'].forEach(id => document.getElementById(id).value = 0);
       }
       syncModalWeights();
@@ -1635,6 +2028,7 @@
         id: document.getElementById('fId').value.trim(),
         prefix: document.getElementById('fPrefix').value,
         name: document.getElementById('fName').value.trim(),
+        password: document.getElementById('fStudentPassword').value.trim(),
         pre: document.getElementById('fPre').value, post: document.getElementById('fPost').value,
         aff: document.getElementById('fAff').value, mid: document.getElementById('fMid').value, fin: document.getElementById('fFin').value
       };
@@ -1735,7 +2129,7 @@
     function handleReimport() {
       Swal.fire({
         title: 'ซิงก์ข้อมูลใหม่จากชีต Excel?',
-        text: 'จะนำเข้ารายชื่อ คะแนน และประวัติเช็กชื่อจากชีตต้นฉบับทั้ง 10 ห้องใหม่ทั้งหมด',
+        text: 'จะนำเข้ารายชื่อ คะแนน และประวัติเช็กชื่อจากชีตต้นฉบับทั้ง 10 ห้องใหม่ (รหัสผ่านนักเรียนที่ตั้งไว้จะยังคงอยู่)',
         icon: 'question', showCancelButton: true, confirmButtonText: 'ซิงก์เลย', cancelButtonText: 'ยกเลิก'
       }).then(r => {
         if (!r.isConfirmed) return;
