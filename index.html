@@ -505,8 +505,10 @@
               <button onclick="openPasswordManagerModal()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm">🔑 รหัสผ่านนักเรียน</button>
               <button onclick="openStudentModal('add')" class="px-3.5 py-2 rounded-xl btn-theme text-xs sm:text-sm font-semibold shadow-sm">➕ เพิ่มนักเรียน</button>
               <button onclick="openAssignmentModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm">📝 สั่งงานใหม่</button>
+              <button id="btnDeleteActiveCourse" onclick="confirmDeleteCourse(selectedCourseId)" class="hidden px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs sm:text-sm font-semibold shadow-sm transition">🗑️ ลบห้องเรียน</button>
             </div>
           </div>
+
 
           <div class="grid grid-cols-3 gap-2 bg-orange-50/70 p-1.5 rounded-2xl border border-theme-soft">
             <button id="teaTabScores" onclick="switchTeacherTab('scores')" class="py-2 rounded-xl text-xs sm:text-sm font-semibold transition nav-active">📊 คะแนน & เกรด</button>
@@ -1628,6 +1630,56 @@ function renderStudentAvatar() {
         .addCourse(activeTeacherId, teacherPin, payload);
     }
 
+function confirmDeleteCourse(courseId) {
+      const c = getCourseById(courseId);
+      if (!c) return;
+
+      const stuCount = (teacherState.students || []).filter(s => s.courseId === courseId).length;
+      const attCount = (teacherState.attendance || []).filter(a => a.courseId === courseId).length;
+      const taskCount = (teacherState.assignments || []).filter(t => t.courseId === courseId).length;
+
+      Swal.fire({
+        title: 'ยืนยันการลบห้องเรียน?',
+        html: `
+          <div class="text-left text-xs space-y-2 bg-red-50 border border-red-200 rounded-2xl p-3.5 text-red-900">
+            <p class="font-bold text-sm text-red-700">📚 ${escapeHtml(c.room)} • วิชา${escapeHtml(c.subject)}</p>
+            <p>การลบห้องเรียนนี้จะลบข้อมูลที่เกี่ยวข้องทั้งหมดออกจากฐานข้อมูลอย่างถาวร ได้แก่:</p>
+            <ul class="list-disc pl-5 space-y-0.5 font-medium">
+              <li>รายชื่อและคะแนนนักเรียน: <strong>${stuCount}</strong> รายการ</li>
+              <li>ประวัติการเช็กชื่อเข้าเรียน: <strong>${attCount}</strong> รายการ</li>
+              <li>งานที่สั่ง / การบ้าน: <strong>${taskCount}</strong> รายการ</li>
+            </ul>
+          </div>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#DC2626',
+        confirmButtonText: '🗑️ ยืนยันลบห้องเรียนนี้',
+        cancelButtonText: 'ยกเลิก'
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        showLoading(true, 'กำลังลบห้องเรียน ' + c.room + ' และข้อมูลที่เกี่ยวข้อง...');
+        google.script.run
+          .withSuccessHandler(function(updatedState) {
+            teacherState = updatedState;
+            if (selectedCourseId === courseId) {
+              selectedCourseId = updatedState.courses.length > 0 ? updatedState.courses[0].courseId : '';
+            }
+            dirtyMap = {};
+            attDirty = false;
+            populateCourseSelects();
+            renderTeacherAll();
+            updateSyncBadge('teacher');
+            showLoading(false);
+            Swal.fire({ icon: 'success', title: 'ลบห้องเรียนเรียบร้อยแล้ว', timer: 1400, showConfirmButton: false });
+          })
+          .withFailureHandler(function(err) {
+            showLoading(false);
+            Swal.fire('ลบห้องเรียนไม่สำเร็จ', err.message || 'เกิดข้อผิดพลาดในการลบข้อมูล', 'error');
+          })
+          .deleteCourse(activeTeacherId, teacherPin, courseId);
+      });
+    }
+
     function onLoginRoomChange() {
       const room = document.getElementById('loginStudentRoom').value;
       const stuSel = document.getElementById('loginStudentSelect');
@@ -2170,13 +2222,19 @@ function renderStudentAvatar() {
       (teacherState.courses || []).forEach(c => {
         const active = selectedCourseId === c.courseId;
         html += `
-          <button onclick="selectCourse('${c.courseId}')" class="w-full text-left px-3 py-2 rounded-2xl transition flex items-center justify-between gap-2 ${active ? 'nav-active' : 'hover:bg-orange-50 text-gray-700'}">
-            <div class="min-w-0">
-              <div class="text-xs font-bold truncate">${escapeHtml(c.room)} • ${escapeHtml(c.subject)}</div>
-              <div class="text-[10px] ${active ? 'text-white/85' : 'text-gray-400'}">${c.maxPre}-${c.maxPost}-${c.maxAff}-${c.maxMid}-${c.maxFin}</div>
-            </div>
-            <span class="px-2 py-0.5 rounded-full text-[11px] shrink-0 ${active ? 'bg-white/25 text-white' : 'bg-orange-100 text-orange-700'}">${counts[c.courseId] || 0}</span>
-          </button>`;
+          <div class="flex items-center gap-1">
+            <button onclick="selectCourse('${escapeHtml(c.courseId)}')" class="flex-1 min-w-0 text-left px-3 py-2 rounded-2xl transition flex items-center justify-between gap-2 ${active ? 'nav-active' : 'hover:bg-orange-50 text-gray-700'}">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${escapeHtml(c.room)} • ${escapeHtml(c.subject)}</div>
+                <div class="text-[10px] ${active ? 'text-white/85' : 'text-gray-400'}">${c.maxPre}-${c.maxPost}-${c.maxAff}-${c.maxMid}-${c.maxFin}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] shrink-0 ${active ? 'bg-white/25 text-white' : 'bg-orange-100 text-orange-700'}">${counts[c.courseId] || 0}</span>
+            </button>
+            <button type="button" onclick="confirmDeleteCourse('${escapeHtml(c.courseId)}')" title="ลบห้องเรียน ${escapeHtml(c.room)} (${escapeHtml(c.subject)})"
+              class="p-1.5 rounded-xl text-gray-400 hover:text-red-600 hover:bg-red-50 transition shrink-0 text-xs">
+              🗑️
+            </button>
+          </div>`;
       });
       document.getElementById('courseNavList').innerHTML = html;
     }
@@ -2196,9 +2254,11 @@ function renderStudentAvatar() {
       }
     }
 
-    function renderActiveHeader() {
+   function renderActiveHeader() {
       const c = getCourseById(selectedCourseId);
+      const delBtn = document.getElementById('btnDeleteActiveCourse');
       if (c) {
+        if (delBtn) delBtn.classList.remove('hidden');
         document.getElementById('activeRoomBadge').textContent = c.room;
         document.getElementById('activeCourseTitle').textContent = 'วิชา' + c.subject + ' (' + c.room + ')';
         document.getElementById('activeWeightsBadge').textContent = 'เต็ม 100: ' + c.maxPre + '/' + c.maxPost + '/' + c.maxAff + '/' + c.maxMid + '/' + c.maxFin;
@@ -2209,6 +2269,7 @@ function renderStudentAvatar() {
         document.getElementById('thMaxMid').textContent = '(' + c.maxMid + ')';
         document.getElementById('thMaxFin').textContent = '(' + c.maxFin + ')';
       } else {
+        if (delBtn) delBtn.classList.add('hidden');
         document.getElementById('activeRoomBadge').textContent = 'ทั้งหมด ' + teacherState.courses.length + ' ห้อง/วิชา';
         document.getElementById('activeCourseTitle').textContent = 'ภาพรวมนักเรียนทั้งหมดทุกห้องและทุกรายวิชา';
         document.getElementById('activeWeightsBadge').textContent = 'คะแนนเต็ม 100 (ตัดเกรด 8 ระดับ)';
