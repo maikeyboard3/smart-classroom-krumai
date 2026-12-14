@@ -211,8 +211,16 @@
         </button>
       </div>
 
-      <!-- Form: Student Login & First-Time Password Creation -->
+     <!-- Form: Student Login & First-Time Password Creation -->
       <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" class="p-5 pt-3 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">0. เลือกคุณครูผู้สอน *</label>
+          <select id="loginStudentTeacher" required onchange="onSelectPortalTeacher(this.value)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white focus:ring-2 focus:ring-orange-300 focus:outline-none">
+            <option value="">-- กำลังโหลดรายชื่อคุณครู --</option>
+          </select>
+        </div>
+
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">1. เลือกชั้นเรียนของนักเรียน *</label>
           <select id="loginStudentRoom" required onchange="onLoginRoomChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white focus:ring-2 focus:ring-orange-300 focus:outline-none">
@@ -262,17 +270,29 @@
         </button>
       </form>
 
-      <!-- Form: Teacher Login -->
+      <!-- Form: Teacher Login & Switch Teacher -->
       <form id="teacherLoginForm" onsubmit="handleTeacherLogin(event)" class="hidden p-5 pt-3 space-y-4">
         <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">รหัสผ่านคุณครู (PIN) *</label>
-          <input id="loginTeacherPin" type="password" required placeholder="กรอกรหัสผ่านคุณครู (ค่าเริ่มต้น 1234)"
+          <label class="block text-xs font-medium text-gray-600 mb-1">1. เลือกบัญชีคุณครูผู้สอน *</label>
+          <select id="loginTeacherSelect" required onchange="onSelectPortalTeacher(this.value)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white focus:ring-2 focus:ring-orange-300 focus:outline-none">
+            <option value="">-- เลือกคุณครู --</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">2. รหัสผ่านคุณครู (PIN) *</label>
+          <input id="loginTeacherPin" type="password" required placeholder="กรอกรหัสผ่านคุณครู"
             class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-center tracking-widest focus:ring-2 focus:ring-orange-300 focus:outline-none">
-          <p class="text-[11px] text-gray-400 mt-1 text-center">เปลี่ยนรหัสผ่านคุณครูได้ที่เมนู "⚙️ ตั้งค่า" หรือในชีต Settings</p>
         </div>
         <button type="submit" class="w-full py-3 rounded-xl btn-theme font-semibold text-sm shadow-md">
           🔐 เข้าสู่ระบบจัดการคุณครู
         </button>
+        <div class="pt-2 border-t border-dashed border-gray-200 text-center">
+          <button type="button" onclick="openModal('registerTeacherModal')"
+            class="w-full py-2.5 rounded-xl border-2 border-theme text-theme hover:bg-theme-light font-semibold text-xs transition">
+            🆕 สมัครใช้งานสำหรับคุณครูท่านใหม่ (แยกฐานข้อมูลส่วนตัว)
+          </button>
+        </div>
       </form>
 
       <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-100 text-center text-xs text-gray-500">
@@ -463,7 +483,10 @@
       <aside id="courseSidebar" class="fixed lg:sticky top-0 lg:top-20 left-0 h-full lg:h-auto w-72 shrink-0 bg-white rounded-none lg:rounded-3xl shadow-xl lg:shadow-sm border border-theme-soft p-4 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 overflow-y-auto max-h-screen lg:max-h-[calc(100vh-105px)]">
         <div class="flex items-center justify-between mb-3 pb-2 border-b border-theme-soft">
           <h2 class="text-sm font-bold text-gray-800">📚 ห้องเรียน / รายวิชา</h2>
-          <button onclick="toggleMobileSidebar()" class="lg:hidden text-gray-400 text-xl">&times;</button>
+          <div class="flex items-center gap-1">
+            <button onclick="openModal('addCourseModal')" class="px-2 py-1 rounded-lg bg-theme-light text-theme text-[11px] font-bold hover:opacity-80">➕ เพิ่มห้อง</button>
+            <button onclick="toggleMobileSidebar()" class="lg:hidden text-gray-400 text-xl ml-1">&times;</button>
+          </div>
         </div>
         <div id="courseNavList" class="space-y-1.5"></div>
       </aside>
@@ -974,6 +997,7 @@
             </button>
           </div>
         </div>
+        <div>
           <label class="block text-xs text-gray-600 mb-1">สีธีมหลัก</label>
           <div class="flex items-center gap-2">
             <input id="setColorPicker" type="color" onchange="document.getElementById('setColorHex').value=this.value" class="w-11 h-10 rounded-lg border cursor-pointer p-0.5">
@@ -993,6 +1017,81 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl border text-gray-600 text-sm">ยกเลิก</button>
           <button type="submit" class="px-5 py-2 rounded-xl btn-theme text-sm font-semibold shadow">💾 บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<!-- Modal: สมัครคุณครูใหม่ -->
+  <div id="registerTeacherModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-theme text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">👩‍🏫 สมัครใช้งานคุณครูท่านใหม่</h3>
+        <button onclick="closeModal('registerTeacherModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="handleRegisterTeacher(event)" class="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
+        <div class="p-3 rounded-2xl bg-orange-50 border border-orange-200 text-xs text-orange-800">
+          ✨ ข้อมูลห้องเรียน นักเรียน และคะแนนของคุณครูแต่ละท่านจะแยกคนละไฟล์ Google Sheets อัตโนมัติ ไม่ปะปนกันครับ
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">รหัสผู้ใช้ครู (ภาษาอังกฤษพิมพ์เล็ก/ตัวเลข) *</label>
+          <input id="regTeacherId" type="text" required pattern="[a-z0-9_.-]{3,30}" placeholder="เช่น kru_somchai"
+            class="w-full px-3 py-2 rounded-xl border text-sm font-mono">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">ชื่อ-นามสกุลคุณครู (แสดงในระบบ) *</label>
+          <input id="regTeacherName" type="text" required placeholder="เช่น คุณครูสมชาย ใจดี"
+            class="w-full px-3 py-2 rounded-xl border text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">ตั้งรหัสผ่านเข้าสู่ระบบ (PIN อย่างน้อย 4 ตัวอักษร) *</label>
+          <input id="regTeacherPin" type="password" required minlength="4" placeholder="ตั้งรหัสผ่านส่วนตัว"
+            class="w-full px-3 py-2 rounded-xl border text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">ลิงก์ Google Sheets เดิมของคุณ (ถ้ามี — เว้นว่างให้ระบบสร้างใหม่)</label>
+          <input id="regSourceSheetUrl" type="text" placeholder="https://docs.google.com/spreadsheets/d/..."
+            class="w-full px-3 py-2 rounded-xl border text-xs">
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="closeModal('registerTeacherModal')" class="px-4 py-2 rounded-xl border text-gray-600 text-sm">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl btn-theme text-sm font-semibold shadow">🚀 สร้างบัญชีคุณครู</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: เพิ่มห้องเรียนและรายวิชา -->
+  <div id="addCourseModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-theme text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">📚 เพิ่มห้องเรียน / รายวิชาใหม่</h3>
+        <button onclick="closeModal('addCourseModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="handleAddCourse(event)" class="p-5 space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-600 mb-1">ชั้นเรียน/ห้อง *</label>
+            <input id="newCourseRoom" type="text" required placeholder="เช่น ม.2/1" class="w-full px-3 py-2 rounded-xl border text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-600 mb-1">ชื่อรายวิชา *</label>
+            <input id="newCourseSubject" type="text" required placeholder="เช่น วิทยาการคำนวณ" class="w-full px-3 py-2 rounded-xl border text-sm">
+          </div>
+        </div>
+        <div class="bg-theme-light p-3 rounded-2xl border border-theme-soft">
+          <p class="text-xs font-semibold text-gray-700 mb-2">สัดส่วนคะแนนเต็ม (รวม 100 คะแนน)</p>
+          <div class="grid grid-cols-5 gap-1.5 text-center">
+            <div><label class="block text-[10px] text-gray-600">ก่อนกลาง</label><input id="newMaxPre" type="number" value="20" min="0" class="w-full px-1 py-1.5 rounded-lg border bg-white text-center text-xs font-bold"></div>
+            <div><label class="block text-[10px] text-gray-600">หลังกลาง</label><input id="newMaxPost" type="number" value="20" min="0" class="w-full px-1 py-1.5 rounded-lg border bg-white text-center text-xs font-bold"></div>
+            <div><label class="block text-[10px] text-gray-600">จิตพิสัย</label><input id="newMaxAff" type="number" value="10" min="0" class="w-full px-1 py-1.5 rounded-lg border bg-white text-center text-xs font-bold"></div>
+            <div><label class="block text-[10px] text-gray-600">กลางภาค</label><input id="newMaxMid" type="number" value="30" min="0" class="w-full px-1 py-1.5 rounded-lg border bg-white text-center text-xs font-bold"></div>
+            <div><label class="block text-[10px] text-gray-600">ปลายภาค</label><input id="newMaxFin" type="number" value="20" min="0" class="w-full px-1 py-1.5 rounded-lg border bg-white text-center text-xs font-bold"></div>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('addCourseModal')" class="px-4 py-2 rounded-xl border text-gray-600 text-sm">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl btn-theme text-sm font-semibold shadow">💾 เพิ่มห้องเรียน</button>
         </div>
       </form>
     </div>
@@ -1047,6 +1146,8 @@
   <script>
 // ---------- ตัวแปรสถานะหลักและค่าคงที่ของระบบ ----------
     let activeRole = 'login';
+    let activeTeacherId = '';   // 👈 เพิ่มบรรทัดที่ 1
+    let teachersList = [];      // 👈 เพิ่มบรรทัดที่ 2
     let portalData = { settings: {}, rooms: [], courses: [], roster: [] };
     let selectedLoginStudent = null;
 
@@ -1105,7 +1206,7 @@
     }
 
     function isAnyModalOpen() {
-      const modals = ['studentModal', 'passwordManagerModal', 'studentChangePassModal', 'assignmentModal', 'reportModal', 'settingsModal'];
+      const modals = ['studentModal', 'passwordManagerModal', 'studentChangePassModal', 'studentAvatarModal', 'assignmentModal', 'reportModal', 'settingsModal', 'addCourseModal'];
       return modals.some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -1409,10 +1510,50 @@ function renderStudentAvatar() {
     }
 
     // ---------- Portal Init & Student Login / Create Password ----------
-    function initPortal() {
+    function initPortal(preferredTeacherId) {
       stopAutoSync();
       activeRole = 'login';
-      showLoading(true, 'เมี้ยว~ กำลังเปิดประตูห้องเรียน...');
+      const urlParamTeacher = new URLSearchParams(window.location.search).get('teacher') || '';
+      const targetTid = preferredTeacherId || activeTeacherId || urlParamTeacher;
+
+      showLoading(true, 'กำลังเชื่อมต่อระบบห้องเรียนอัจฉริยะ...');
+      google.script.run
+        .withSuccessHandler(function(tRes) {
+          teachersList = (tRes && tRes.teachers) ? tRes.teachers : [];
+          if (!teachersList.length) {
+            showLoading(false);
+            return;
+          }
+          const matched = teachersList.find(t => t.teacherId === targetTid) || teachersList[0];
+          activeTeacherId = matched.teacherId;
+
+          const opts = teachersList.map(t =>
+            '<option value="' + escapeHtml(t.teacherId) + '">👩‍🏫 ' + escapeHtml(t.teacherName) + ' (' + escapeHtml(t.teacherId) + ')</option>'
+          ).join('');
+          document.getElementById('loginStudentTeacher').innerHTML = opts;
+          document.getElementById('loginTeacherSelect').innerHTML = opts;
+          document.getElementById('loginStudentTeacher').value = activeTeacherId;
+          document.getElementById('loginTeacherSelect').value = activeTeacherId;
+
+          loadTeacherPortalData(activeTeacherId);
+        })
+        .withFailureHandler(function(err) {
+          showLoading(false);
+          Swal.fire('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้', 'error');
+        })
+        .getPublicTeachers();
+    }
+
+    function onSelectPortalTeacher(tid) {
+      if (!tid) return;
+      activeTeacherId = tid;
+      document.getElementById('loginStudentTeacher').value = tid;
+      document.getElementById('loginTeacherSelect').value = tid;
+      loadTeacherPortalData(tid);
+    }
+
+    function loadTeacherPortalData(tid) {
+      showLoading(true, 'กำลังเปิดห้องเรียนของคุณครู...');
       google.script.run
         .withSuccessHandler(function(info) {
           portalData = info || { settings: {}, rooms: [], courses: [], roster: [] };
@@ -1420,14 +1561,71 @@ function renderStudentAvatar() {
           const sel = document.getElementById('loginStudentRoom');
           sel.innerHTML = '<option value="">-- เลือกชั้นเรียน --</option>' +
             (portalData.rooms || []).map(r => '<option value="' + escapeHtml(r) + '">ชั้น ' + escapeHtml(r) + '</option>').join('');
+          onLoginRoomChange();
           showView('loginView');
           showLoading(false);
         })
         .withFailureHandler(function(err) {
           showLoading(false);
-          Swal.fire('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้', 'error');
+          Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
         })
-        .getPublicPortalInfo();
+        .getPublicPortalInfo(tid);
+    }
+
+    function handleRegisterTeacher(e) {
+      e.preventDefault();
+      const payload = {
+        teacherId: document.getElementById('regTeacherId').value.trim().toLowerCase(),
+        teacherName: document.getElementById('regTeacherName').value.trim(),
+        pin: document.getElementById('regTeacherPin').value.trim(),
+        sourceSheetUrl: document.getElementById('regSourceSheetUrl').value.trim()
+      };
+      closeModal('registerTeacherModal');
+      showLoading(true, 'กำลังสร้างฐานข้อมูลส่วนตัวให้คุณครู ' + payload.teacherName + '...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          showLoading(false);
+          Swal.fire({
+            icon: 'success',
+            title: 'สร้างบัญชีคุณครูสำเร็จ! 🎉',
+            html: 'บัญชี <strong>' + escapeHtml(res.teacherName) + '</strong> พร้อมใช้งานแล้ว<br><span class="text-xs text-gray-500">ลิงก์ตรงสำหรับนักเรียนของคุณ: ?teacher=' + escapeHtml(res.teacherId) + '</span>'
+          });
+          initPortal(res.teacherId);
+        })
+        .withFailureHandler(function(err) {
+          showLoading(false);
+          Swal.fire('ลงทะเบียนไม่สำเร็จ', err.message, 'error');
+        })
+        .registerNewTeacher(payload);
+    }
+
+    function handleAddCourse(e) {
+      e.preventDefault();
+      const payload = {
+        room: document.getElementById('newCourseRoom').value.trim(),
+        subject: document.getElementById('newCourseSubject').value.trim(),
+        maxPre: document.getElementById('newMaxPre').value,
+        maxPost: document.getElementById('newMaxPost').value,
+        maxAff: document.getElementById('newMaxAff').value,
+        maxMid: document.getElementById('newMaxMid').value,
+        maxFin: document.getElementById('newMaxFin').value
+      };
+      closeModal('addCourseModal');
+      showLoading(true, 'กำลังสร้างห้องเรียนและรายวิชา...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          teacherState = res;
+          if (res.courses.length) selectedCourseId = res.courses[res.courses.length - 1].courseId;
+          populateCourseSelects();
+          renderTeacherAll();
+          showLoading(false);
+          Swal.fire({ icon: 'success', title: 'เพิ่มห้องเรียนเรียบร้อย! 📚', timer: 1300, showConfirmButton: false });
+        })
+        .withFailureHandler(function(err) {
+          showLoading(false);
+          Swal.fire('ผิดพลาด', err.message, 'error');
+        })
+        .addCourse(activeTeacherId, teacherPin, payload);
     }
 
     function onLoginRoomChange() {
@@ -1550,7 +1748,7 @@ function renderStudentAvatar() {
           showLoading(false);
           Swal.fire('ไม่สามารถเข้าสู่ระบบได้', err.message || 'ตรวจสอบข้อมูลอีกครั้ง', 'error');
         })
-        .studentLogin(room, sid, pass, isCreateMode);
+        .studentLogin(activeTeacherId, room, sid, pass, isCreateMode);
     }
 
     function showView(viewId) {
@@ -1617,7 +1815,7 @@ function renderStudentAvatar() {
             updateSyncBadge('student', '⚠️ รอซิงก์ใหม่');
           }
         })
-        .studentLogin(studentState.profile.room, studentState.profile.id, studentSessionPass, false);
+        .studentLogin(activeTeacherId, studentState.profile.room, studentState.profile.id, studentSessionPass, false);
     }
 
     function openStudentChangePassModal() {
@@ -1646,7 +1844,7 @@ function renderStudentAvatar() {
           Swal.fire({ icon: 'success', title: 'เปลี่ยนรหัสผ่านเรียบร้อย 🐱', timer: 1500, showConfirmButton: false });
         })
         .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
-        .changeStudentPassword(studentState.profile.room, studentState.profile.id, oldP, p1);
+        .changeStudentPassword(activeTeacherId, studentState.profile.room, studentState.profile.id, oldP, p1);
     }
 
 // ---------- Student Profile Avatar Picker & Upload ----------
@@ -1735,9 +1933,9 @@ function renderStudentAvatar() {
           showLoading(false);
           Swal.fire('ผิดพลาด', err.message || 'ไม่สามารถบันทึกรูปโปรไฟล์ได้', 'error');
         })
-        .updateStudentAvatar(studentState.profile.room, studentState.profile.id, studentSessionPass, draftStudentAvatar);
+        .updateStudentAvatar(activeTeacherId, studentState.profile.room, studentState.profile.id, studentSessionPass, draftStudentAvatar);
     }
-    
+
     function switchStudentTab(tab) {
       const map = { scores: ['stuTabScores', 'stuPanelScores'], tasks: ['stuTabTasks', 'stuPanelTasks'], attendance: ['stuTabAttendance', 'stuPanelAttendance'] };
       Object.keys(map).forEach(k => {
@@ -1889,7 +2087,7 @@ function renderStudentAvatar() {
           showLoading(false);
           Swal.fire('เข้าสู่ระบบไม่สำเร็จ', err.message || 'รหัสผ่านคุณครูไม่ถูกต้อง', 'error');
         })
-        .teacherLogin(pin);
+        .teacherLogin(activeTeacherId, pin);
     }
 
     function syncTeacherNow(silent) {
@@ -1916,7 +2114,7 @@ function renderStudentAvatar() {
           isSyncing = false;
           if (silent) updateSyncBadge('teacher', '⚠️ รอซิงก์ใหม่');
         })
-        .syncTeacherData(teacherPin);
+        .syncTeacherData(activeTeacherId, teacherPin);
     }
 
     function renderTeacherAll() {
@@ -2125,7 +2323,7 @@ function renderStudentAvatar() {
           Swal.fire({ icon: 'success', title: 'บันทึกคะแนนเรียบร้อย! 🐱', timer: 1300, showConfirmButton: false });
         })
         .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
-        .batchUpdateScores(teacherPin, updates);
+        .batchUpdateScores(activeTeacherId, teacherPin, updates);
     }
 
     function renderScoreTable() {
@@ -2219,7 +2417,7 @@ function renderStudentAvatar() {
             Swal.fire({ icon: 'success', title: newPass ? 'เปลี่ยนรหัสผ่านเรียบร้อย' : 'รีเซ็ตรหัสผ่านแล้ว', timer: 1300, showConfirmButton: false });
           })
           .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
-          .updateStudentPasswordByTeacher(teacherPin, room, sid, newPass);
+          .updateStudentPasswordByTeacher(activeTeacherId, teacherPin, room, sid, newPass);
       });
     }
 
@@ -2410,7 +2608,7 @@ function renderStudentAvatar() {
           Swal.fire({ icon: 'success', title: 'บันทึกการเช็กชื่อแล้ว 🐱', text: 'วันที่ ' + dateStr + ' (' + items.length + ' คน)', timer: 1500, showConfirmButton: false });
         })
         .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
-        .saveAttendanceBatch(teacherPin, selectedCourseId, dateStr, items);
+        .saveAttendanceBatch(activeTeacherId, teacherPin, selectedCourseId, dateStr, items);
     }
 
     function renderAttendanceSummary() {
@@ -2525,7 +2723,7 @@ function renderStudentAvatar() {
           Swal.fire({ icon: 'success', title: 'สั่งงานเรียบร้อย! นักเรียนเห็นได้ทันที 🐱', timer: 1500, showConfirmButton: false });
         })
         .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
-        .saveAssignment(teacherPin, payload);
+        .saveAssignment(activeTeacherId, teacherPin, payload);
     }
 
     function confirmDeleteAssignment(encodedTaskId) {
@@ -2537,7 +2735,7 @@ function renderStudentAvatar() {
           google.script.run
             .withSuccessHandler(function(res) { teacherState.assignments = res.assignments; renderAssignmentsSection(); updateSyncBadge('teacher'); showLoading(false); })
             .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
-            .deleteAssignment(teacherPin, tid);
+            .deleteAssignment(activeTeacherId, teacherPin, tid);
         });
     }
 
@@ -2619,7 +2817,7 @@ function renderStudentAvatar() {
           Swal.fire({ icon: 'success', title: 'บันทึกเรียบร้อย 🐱', timer: 1200, showConfirmButton: false });
         })
         .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
-        .saveStudent(teacherPin, payload);
+        .saveStudent(activeTeacherId, teacherPin, payload);
     }
 
     function confirmDelete(encodedRecordId) {
@@ -2633,7 +2831,7 @@ function renderStudentAvatar() {
           google.script.run
             .withSuccessHandler(function(res) { teacherState = res; renderTeacherAll(); updateSyncBadge('teacher'); showLoading(false); })
             .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
-            .deleteStudent(teacherPin, rid);
+            .deleteStudent(activeTeacherId, teacherPin, rid);
         });
     }
 
@@ -2714,15 +2912,20 @@ function renderStudentAvatar() {
       showLoading(true, 'กำลังบันทึกธีมและการตั้งค่า...');
       google.script.run
         .withSuccessHandler(function(res) {
-          teacherState.settings = res.settings;
-          teacherPin = res.settings.teacher_pin || newPin;
-          applyBranding(res.settings);
-          updateSyncBadge('teacher');
-          showLoading(false);
-          Swal.fire({ icon: 'success', title: 'เปลี่ยนธีมเรียบร้อยแล้ว! ✨', timer: 1300, showConfirmButton: false });
-        })
+        teacherState.settings = res.settings;
+        teacherPin = res.settings.teacher_pin || newPin;
+        // 👇 แทรก 4 บรรทัดนี้ต่อจากบรรทัดที่ 2907
+        if (newSettings.developer_name) {
+          const t = teachersList.find(x => x.teacherId === activeTeacherId);
+          if (t) t.teacherName = newSettings.developer_name;
+        }
+        applyBranding(res.settings);
+        updateSyncBadge('teacher');
+        showLoading(false);
+        Swal.fire({ icon: 'success', title: 'เปลี่ยนธีมเรียบร้อยแล้ว! ✨', timer: 1300, showConfirmButton: false });
+      })
         .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
-        .saveSettings(teacherPin, newSettings);
+        .saveSettings(activeTeacherId, teacherPin, newSettings);
     }
 
     function handleReimport() {
@@ -2739,7 +2942,7 @@ function renderStudentAvatar() {
             Swal.fire({ icon: 'success', title: 'ซิงก์สำเร็จ! 🐱', text: 'นักเรียน ' + res.students.length + ' รายการ • เช็กชื่อ ' + res.attendance.length + ' รายการ', timer: 1800, showConfirmButton: false });
           })
           .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
-          .reimportFromWeb(teacherPin);
+          .reimportFromWeb(activeTeacherId, teacherPin);
       });
     }
 
