@@ -2544,7 +2544,7 @@ function confirmDeleteCourse(courseId) {
     function handleTeacherLogin(e) {
       e.preventDefault();
       const pin = document.getElementById('loginTeacherPin').value.trim();
-      showLoading(true, 'กำลังตรวจสอบสิทธิ์และโหลดข้อมูล 10 ห้องเรียน...');
+      showLoading(true, 'กำลังตรวจสอบสิทธิ์และโหลดข้อมูลห้องเรียน...');
       google.script.run
         .withSuccessHandler(function(res) {
           teacherPin = pin;
@@ -2566,7 +2566,6 @@ function confirmDeleteCourse(courseId) {
           showView('teacherView');
           showLoading(false);
           startAutoSync();
-          saveRememberedSession({ role: 'teacher', teacherId: activeTeacherId, pin: pin });
           saveRememberedSession({ role: 'student', teacherId: activeTeacherId, room: room, studentId: sid, pass: pass });
         })
         .withFailureHandler(function(err) {
