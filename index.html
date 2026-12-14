@@ -797,7 +797,7 @@
           <label class="block text-xs text-gray-600 mb-1">รหัสผ่านคุณครู (PIN)</label>
           <input id="setTeacherPin" type="text" required class="w-full px-3 py-2 rounded-xl border text-sm font-mono">
         </div>
-        <div>
+        
           <!-- 👇 เพิ่มกล่องเลือกธีมเทศกาลและธีมน่ารักๆ ตรงนี้ -->
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1.5">🎨 เลือกธีมห้องเรียน (เปลี่ยนให้ทั้งครูและนักเรียน)</label>
@@ -896,6 +896,109 @@
        สคริปต์หลักของระบบ Smart Classroom (พร้อม Real-Time Auto-Sync)
        ========================================================= -->
   <script>
+// ---------- ตัวแปรสถานะหลักและค่าคงที่ของระบบ ----------
+    let activeRole = 'login';
+    let portalData = { settings: {}, rooms: [], courses: [], roster: [] };
+    let selectedLoginStudent = null;
+
+    let studentState = null;
+    let studentSessionPass = '';
+    let studentActiveCourseId = '';
+
+    let teacherPin = '';
+    let teacherState = { settings: {}, courses: [], students: [], attendance: [], assignments: [] };
+    let selectedCourseId = '';
+    let activeTeacherTab = 'scores';
+    let quickEditMode = false;
+    let showStudentPasswords = false;
+    let dirtyMap = {};
+
+    let attSubMode = 'daily';
+    let attDraft = {};
+    let attDirty = false;
+
+    let isSyncing = false;
+    let syncIntervalId = null;
+
+    const GRADES_ORDER = ['4', '3.5', '3', '2.5', '2', '1.5', '1', '0'];
+    const CAT_NOTES = {
+      '4': 'ยอดเยี่ยมที่สุด! คะแนนทะลุเป้า คว้าเกรด 4 ไปครองเลย เก่งมากๆ!',
+      '3.5': 'เก่งมากเลย! อีกนิดเดียวก็จะถึงเกรด 4 แล้ว พยายามต่อไปนะ!',
+      '3': 'ทำได้ดีมาก! รักษามาตรฐานนี้ไว้และตั้งใจเก็บคะแนนเพิ่มอีกนิดนะ',
+      '2.5': 'ผ่านเกณฑ์มาได้สวยเลย ลองทบทวนบทเรียนเพิ่มอีกหน่อย เกรดพุ่งแน่นอน!',
+      '2': 'สู้ๆ นะ! ยังมีโอกาสเก็บคะแนนเพิ่มในส่วนที่เหลือ ตั้งใจส่งงานให้ครบนะ',
+      '1.5': 'พยายามอีกนิดนะ! ลองตรวจสอบงานค้างส่งและปรึกษาคุณครูได้เลย',
+      '1': 'หวุดหวิดผ่านเกณฑ์! รีบติดตามงานที่ค้างและทบทวนบทเรียนด่วนเลยนะ',
+      '0': 'ยังไม่ผ่านเกณฑ์นะ รีบติดต่อคุณครูเพื่อติดตามงานค้างและสอบซ่อมด่วนเลย!'
+    };
+
+    function hexToRgba(hex, alpha) {
+      const clean = String(hex || '#F97316').replace('#', '');
+      if (clean.length !== 6) return 'rgba(249, 115, 22, ' + alpha + ')';
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
+    }
+
+    function showLoading(show, text) {
+      const overlay = document.getElementById('loadingOverlay');
+      const txtEl = document.getElementById('loadingText');
+      if (!overlay) return;
+      if (text && txtEl) txtEl.textContent = text;
+      if (show) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      } else {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+    }
+
+    function isAnyModalOpen() {
+      const modals = ['studentModal', 'passwordManagerModal', 'studentChangePassModal', 'assignmentModal', 'reportModal', 'settingsModal'];
+      return modals.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
+
+    function updateSyncBadge(role, customText) {
+      const el = document.getElementById(role === 'teacher' ? 'teaSyncStatus' : 'stuSyncStatus');
+      if (!el) return;
+      if (customText) {
+        el.textContent = customText;
+        return;
+      }
+      const now = new Date();
+      const timeStr = String(now.getHours()).padStart(2, '0') + ':' +
+                      String(now.getMinutes()).padStart(2, '0') + ':' +
+                      String(now.getSeconds()).padStart(2, '0');
+      el.textContent = '🟢 ซิงก์ล่าสุด ' + timeStr;
+    }
+
+    function startAutoSync() {
+      stopAutoSync();
+      syncIntervalId = setInterval(function() {
+        if (activeRole === 'student') {
+          syncStudentNow(true);
+        } else if (activeRole === 'teacher') {
+          if ((quickEditMode && Object.keys(dirtyMap).length > 0) ||
+              (activeTeacherTab === 'attendance' && attSubMode === 'daily' && attDirty) ||
+              isAnyModalOpen()) {
+            return;
+          }
+          syncTeacherNow(true);
+        }
+      }, 12000);
+    }
+
+    function stopAutoSync() {
+      if (syncIntervalId) {
+        clearInterval(syncIntervalId);
+        syncIntervalId = null;
+      }
+    }
     const THEME_PRESETS = {
       cat: {
         name: 'แมวส้มจอมซน',
@@ -2320,6 +2423,8 @@
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
+
+window.addEventListener('DOMContentLoaded', initPortal);
   </script>
 </body>
 </html>
