@@ -180,6 +180,73 @@
       }
       .no-print { display: none !important; }
     }
+    /* ===== โหมดกลางคืน (Night Mode) ===== */
+    body.dark-mode {
+      background-color: #0F172A !important;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px);
+      color: #F1F5F9;
+    }
+    body.dark-mode .bg-white,
+    body.dark-mode .bg-white\/80,
+    body.dark-mode .bg-white\/85 {
+      background-color: #1E293B !important;
+      color: #F1F5F9;
+    }
+    body.dark-mode .bg-gray-50,
+    body.dark-mode .bg-gray-50\/70,
+    body.dark-mode .bg-gray-100 {
+      background-color: #0F172A !important;
+      color: #CBD5E1;
+    }
+    body.dark-mode .bg-orange-50,
+    body.dark-mode .bg-orange-50\/70,
+    body.dark-mode .bg-orange-50\/60,
+    body.dark-mode .bg-sky-50\/40,
+    body.dark-mode .bg-sky-50\/70,
+    body.dark-mode .bg-amber-50\/80,
+    body.dark-mode .bg-emerald-50\/70 {
+      background-color: rgba(30, 41, 59, 0.95) !important;
+      color: #E2E8F0;
+    }
+    body.dark-mode .text-gray-800,
+    body.dark-mode .text-gray-700 {
+      color: #F1F5F9 !important;
+    }
+    body.dark-mode .text-gray-600,
+    body.dark-mode .text-gray-500 {
+      color: #94A3B8 !important;
+    }
+    body.dark-mode .border-gray-100,
+    body.dark-mode .border-gray-200,
+    body.dark-mode .border-gray-300,
+    body.dark-mode .border-orange-100,
+    body.dark-mode .border-orange-200,
+    body.dark-mode .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #334155 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea,
+    body.dark-mode .score-inline {
+      background-color: #0F172A !important;
+      color: #F8FAFC !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode #loadingOverlay {
+      background-color: rgba(15, 23, 42, 0.9) !important;
+    }
+    body.dark-mode tr:hover {
+      background-color: rgba(51, 65, 85, 0.55) !important;
+    }
+    body.dark-mode .swal2-popup {
+      background-color: #1E293B !important;
+      color: #F1F5F9 !important;
+    }
+    body.dark-mode .swal2-title,
+    body.dark-mode .swal2-html-container {
+      color: #F1F5F9 !important;
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -195,6 +262,17 @@
        VIEW 1: หน้าเข้าสู่ระบบ (เลือกโหมด นักเรียน / คุณครู)
        ========================================================= -->
   <section id="loginView" class="flex-1 flex flex-col items-center justify-center p-4">
+    <div class="max-w-lg w-full mb-3 flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur-sm px-3.5 py-2 rounded-2xl shadow-sm border border-theme-soft">
+   <span class="live-clock-display text-xs font-semibold text-gray-700">🕒 กำลังโหลดเวลา...</span>
+   <div class="flex items-center gap-1.5">
+     <button type="button" onclick="toggleThemeEffects()" class="fx-toggle-btn px-2.5 py-1 rounded-xl bg-orange-50 hover:bg-orange-100 text-theme border border-theme-soft text-xs font-semibold transition">
+       ✨ เอฟเฟค: เปิด
+     </button>
+     <button type="button" onclick="toggleDarkMode()" class="dark-toggle-btn px-2.5 py-1 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold transition">
+       🌙 กลางคืน
+     </button>
+   </div>
+ </div>
     <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-theme-soft overflow-hidden">
       <div class="bg-theme text-white p-6 text-center relative">
         <div id="loginLogo" class="w-20 h-20 mx-auto rounded-2xl bg-white p-1.5 shadow-lg flex items-center justify-center overflow-hidden cat-float"></div>
@@ -315,6 +393,10 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <span class="live-clock-display px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🕒 --:--:--</span>
+       <span class="remembered-ip-badge hidden sm:inline-block px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🖥️ จำเครื่องนี้แล้ว</span>
+       <button type="button" onclick="toggleThemeEffects()" class="fx-toggle-btn px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">✨ เอฟเฟค: เปิด</button>
+       <button type="button" onclick="toggleDarkMode()" class="dark-toggle-btn px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🌙 กลางคืน</button>
           <span id="stuSyncStatus" class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🟢 ซิงก์อัตโนมัติ</span>
           <button onclick="openStudentAvatarModal()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🖼️ รูปโปรไฟล์</button>
           <button onclick="openStudentChangePassModal()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🔑 เปลี่ยนรหัสผ่าน</button>
@@ -468,6 +550,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <span class="live-clock-display px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🕒 --:--:--</span>
+       <span class="remembered-ip-badge hidden sm:inline-block px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🖥️ จำเครื่องนี้แล้ว</span>
+       <button type="button" onclick="toggleThemeEffects()" class="fx-toggle-btn px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">✨ เอฟเฟค: เปิด</button>
+       <button type="button" onclick="toggleDarkMode()" class="dark-toggle-btn px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🌙 กลางคืน</button>
           <span id="teaSyncStatus" class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🟢 ซิงก์อัตโนมัติ</span>
           <a id="openSheetBtn" href="#" target="_blank" class="hidden px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium items-center gap-1">📊 Sheet</a>
           <button onclick="openModal('excelSyncGuideModal')" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">📖 วิธีซิงก์ชีต</button>
@@ -1523,6 +1609,107 @@
     const ORANGE_CAT_SVG = THEME_PRESETS.cat.svg;
     let activeThemePreset = 'cat';
     let renderedFxKey = '';
+    let isDarkMode = localStorage.getItem('sc_dark_mode') === 'true';
+ let fxEnabled = localStorage.getItem('sc_fx_enabled') !== 'false';
+
+ function applyDarkModePreference() {
+   localStorage.setItem('sc_dark_mode', isDarkMode ? 'true' : 'false');
+   document.body.classList.toggle('dark-mode', isDarkMode);
+   const preset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
+   document.body.style.backgroundColor = isDarkMode ? '#0F172A' : (preset.bg || '#FFF7ED');
+   document.querySelectorAll('.dark-toggle-btn').forEach(btn => {
+     btn.textContent = isDarkMode ? '☀️ กลางวัน' : '🌙 กลางคืน';
+   });
+ }
+
+ function toggleDarkMode() {
+   isDarkMode = !isDarkMode;
+   applyDarkModePreference();
+ }
+
+ function applyFxPreference() {
+   localStorage.setItem('sc_fx_enabled', fxEnabled ? 'true' : 'false');
+   const layer = document.getElementById('themeFxLayer');
+   if (layer) {
+     if (!fxEnabled) {
+       layer.style.display = 'none';
+       layer.innerHTML = '';
+       renderedFxKey = '';
+     } else {
+       layer.style.display = 'block';
+       renderedFxKey = '';
+       renderThemeEffects(activeThemePreset);
+     }
+   }
+   document.querySelectorAll('.fx-toggle-btn').forEach(btn => {
+     btn.textContent = fxEnabled ? '✨ เอฟเฟค: เปิด' : '🚫 เอฟเฟค: ปิด';
+   });
+ }
+
+ function toggleThemeEffects() {
+   fxEnabled = !fxEnabled;
+   applyFxPreference();
+ }
+
+ function updateLiveClock() {
+   const now = new Date();
+   const thaiMonths = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+   const text = '🕒 ' + now.getDate() + ' ' + thaiMonths[now.getMonth()] + ' ' + (now.getFullYear() + 543) +
+     ' • ' + String(now.getHours()).padStart(2, '0') + ':' +
+     String(now.getMinutes()).padStart(2, '0') + ':' +
+     String(now.getSeconds()).padStart(2, '0');
+   document.querySelectorAll('.live-clock-display').forEach(el => { el.textContent = text; });
+ }
+
+ function getDeviceId() {
+   let did = localStorage.getItem('sc_device_id');
+   if (!did) {
+     did = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+     localStorage.setItem('sc_device_id', did);
+   }
+   return did;
+ }
+
+ async function detectClientIp() {
+   try {
+     const ctrl = new AbortController();
+     const timer = setTimeout(() => ctrl.abort(), 1800);
+     const res = await fetch('https://api.ipify.org?format=json', { signal: ctrl.signal });
+     clearTimeout(timer);
+     const data = await res.json();
+     if (data && data.ip) {
+       localStorage.setItem('sc_last_ip', data.ip);
+       return data.ip;
+     }
+   } catch (e) {}
+   return localStorage.getItem('sc_last_ip') || '';
+ }
+
+ function updateRememberedDeviceBadge(rec) {
+   const label = (rec && rec.ip) ? ('🖥️ IP: ' + rec.ip) : '🖥️ จำเครื่องนี้แล้ว';
+   document.querySelectorAll('.remembered-ip-badge').forEach(el => { el.textContent = label; });
+ }
+
+ async function saveRememberedSession(data) {
+   const ip = await detectClientIp();
+   const record = Object.assign({}, data, {
+     ip: ip,
+     deviceId: getDeviceId(),
+     savedAt: Date.now()
+   });
+   localStorage.setItem('sc_saved_session', JSON.stringify(record));
+   updateRememberedDeviceBadge(record);
+ }
+
+ function updateSavedSessionCreds(patch) {
+   try {
+     const raw = localStorage.getItem('sc_saved_session');
+     if (!raw) return;
+     const parsed = JSON.parse(raw);
+     Object.assign(parsed, patch);
+     localStorage.setItem('sc_saved_session', JSON.stringify(parsed));
+   } catch (e) {}
+ }
 
     function fallbackCatLogo(img) {
       const preset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
@@ -1531,6 +1718,7 @@
 
     function renderThemeEffects(presetKey) {
       if (renderedFxKey === presetKey) return;
+      if (!fxEnabled) return;
       renderedFxKey = presetKey;
       const preset = THEME_PRESETS[presetKey] || THEME_PRESETS.cat;
 
@@ -1590,6 +1778,7 @@
     // เอฟเฟกต์เด้งวิ้งเมื่อคลิกหน้าจอ
     document.addEventListener('click', function(e) {
       if (e.target.closest('input, select, textarea')) return;
+      if (!fxEnabled) return;
       const preset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
       const icons = preset.clickEmojis || ['✨'];
       const pop = document.createElement('span');
@@ -1629,7 +1818,7 @@ function renderStudentAvatar() {
       document.documentElement.style.setProperty('--theme-soft', hexToRgba(color, 0.07));
       document.documentElement.style.setProperty('--theme-light', hexToRgba(color, 0.14));
       document.documentElement.style.setProperty('--theme-border', hexToRgba(color, 0.28));
-      document.body.style.backgroundColor = preset.bg || hexToRgba(color, 0.06);
+      document.body.style.backgroundColor = isDarkMode ? '#0F172A' : (preset.bg || hexToRgba(color, 0.06));
 
       const sysName = s.system_name || 'Smart Classroom - ห้องเรียนอัจฉริยะ';
       const sub = s.subtitle || '';
@@ -1666,39 +1855,126 @@ function renderStudentAvatar() {
     }
 
     // ---------- Portal Init & Student Login / Create Password ----------
-    function initPortal(preferredTeacherId) {
-      stopAutoSync();
-      activeRole = 'login';
-      const urlParamTeacher = new URLSearchParams(window.location.search).get('teacher') || '';
-      const targetTid = preferredTeacherId || activeTeacherId || urlParamTeacher;
+    async function initPortal(preferredTeacherId) {
+   stopAutoSync();
+   activeRole = 'login';
+   applyDarkModePreference();
+   applyFxPreference();
 
-      showLoading(true, 'กำลังเชื่อมต่อระบบห้องเรียนอัจฉริยะ...');
-      google.script.run
-        .withSuccessHandler(function(tRes) {
-          teachersList = (tRes && tRes.teachers) ? tRes.teachers : [];
-          if (!teachersList.length) {
-            showLoading(false);
-            return;
-          }
-          const matched = teachersList.find(t => t.teacherId === targetTid) || teachersList[0];
-          activeTeacherId = matched.teacherId;
+   // ตรวจสอบว่าเครื่องและ IP นี้เคยล็อกอินค้างไว้หรือไม่ (กรณีผู้ใช้กด Refresh)
+   if (!preferredTeacherId) {
+     const rawSaved = localStorage.getItem('sc_saved_session');
+     if (rawSaved) {
+       try {
+         const saved = JSON.parse(rawSaved);
+         const currentIp = await detectClientIp();
+         const isSameIp = !saved.ip || !currentIp || saved.ip === currentIp;
+         if (isSameIp && saved.teacherId && (saved.role === 'teacher' || saved.role === 'student')) {
+           restoreSavedSession(saved);
+           return;
+         } else {
+           localStorage.removeItem('sc_saved_session');
+         }
+       } catch (e) {
+         localStorage.removeItem('sc_saved_session');
+       }
+     }
+   }
 
-          const opts = teachersList.map(t =>
-            '<option value="' + escapeHtml(t.teacherId) + '">👩‍🏫 ' + escapeHtml(t.teacherName) + ' (' + escapeHtml(t.teacherId) + ')</option>'
-          ).join('');
-          document.getElementById('loginStudentTeacher').innerHTML = opts;
-          document.getElementById('loginTeacherSelect').innerHTML = opts;
-          document.getElementById('loginStudentTeacher').value = activeTeacherId;
-          document.getElementById('loginTeacherSelect').value = activeTeacherId;
+   const urlParamTeacher = new URLSearchParams(window.location.search).get('teacher') || '';
+   const targetTid = preferredTeacherId || activeTeacherId || urlParamTeacher;
 
-          loadTeacherPortalData(activeTeacherId);
-        })
-        .withFailureHandler(function(err) {
-          showLoading(false);
-          Swal.fire('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้', 'error');
-        })
-        .getPublicTeachers();
-    }
+   showLoading(true, 'กำลังเชื่อมต่อระบบห้องเรียนอัจฉริยะ...');
+   google.script.run
+     .withSuccessHandler(function(tRes) {
+       teachersList = (tRes && tRes.teachers) ? tRes.teachers : [];
+       if (!teachersList.length) {
+         showLoading(false);
+         return;
+       }
+       const matched = teachersList.find(t => t.teacherId === targetTid) || teachersList[0];
+       activeTeacherId = matched.teacherId;
+
+       const opts = teachersList.map(t =>
+         '<option value="' + escapeHtml(t.teacherId) + '">👩‍🏫 ' + escapeHtml(t.teacherName) + ' (' + escapeHtml(t.teacherId) + ')</option>'
+       ).join('');
+       document.getElementById('loginStudentTeacher').innerHTML = opts;
+       document.getElementById('loginTeacherSelect').innerHTML = opts;
+       document.getElementById('loginStudentTeacher').value = activeTeacherId;
+       document.getElementById('loginTeacherSelect').value = activeTeacherId;
+
+       loadTeacherPortalData(activeTeacherId);
+     })
+     .withFailureHandler(function(err) {
+       showLoading(false);
+       Swal.fire('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้', 'error');
+     })
+     .getPublicTeachers();
+ }
+
+ function restoreSavedSession(saved) {
+   showLoading(true, '🖥️ จดจำเครื่อง/IP เดิมได้แล้ว กำลังกลับเข้าสู่ห้องเรียนอัตโนมัติ...');
+   google.script.run
+     .withSuccessHandler(function(tRes) {
+       teachersList = (tRes && tRes.teachers) ? tRes.teachers : [];
+       activeTeacherId = saved.teacherId;
+       updateRememberedDeviceBadge(saved);
+
+       if (saved.role === 'teacher') {
+         google.script.run
+           .withSuccessHandler(function(res) {
+             teacherPin = saved.pin;
+             teacherState = res;
+             activeRole = 'teacher';
+             dirtyMap = {};
+             attDirty = false;
+             quickEditMode = false;
+             applyBranding(res.settings);
+             if (res.sheetUrl) {
+               const btn = document.getElementById('openSheetBtn');
+               btn.href = res.sheetUrl;
+               btn.classList.remove('hidden'); btn.classList.add('flex');
+             }
+             if (!selectedCourseId && res.courses.length > 0) selectedCourseId = res.courses[0].courseId;
+             populateCourseSelects();
+             renderTeacherAll();
+             updateSyncBadge('teacher');
+             showView('teacherView');
+             showLoading(false);
+             startAutoSync();
+           })
+           .withFailureHandler(function() {
+             localStorage.removeItem('sc_saved_session');
+             initPortal(saved.teacherId);
+           })
+           .teacherLogin(saved.teacherId, saved.pin);
+       } else {
+         google.script.run
+           .withSuccessHandler(function(res) {
+             studentState = res;
+             studentSessionPass = saved.pass;
+             activeRole = 'student';
+             applyBranding(res.settings);
+             studentActiveCourseId = (res.courses && res.courses.length) ? res.courses[0].courseId : '';
+             renderStudentPortal();
+             updateSyncBadge('student');
+             showView('studentView');
+             showLoading(false);
+             startAutoSync();
+           })
+           .withFailureHandler(function() {
+             localStorage.removeItem('sc_saved_session');
+             initPortal(saved.teacherId);
+           })
+           .studentLogin(saved.teacherId, saved.room, saved.studentId, saved.pass, false);
+       }
+     })
+     .withFailureHandler(function() {
+       localStorage.removeItem('sc_saved_session');
+       initPortal(saved.teacherId);
+     })
+     .getPublicTeachers();
+ }
 
     function onSelectPortalTeacher(tid) {
       if (!tid) return;
@@ -1972,6 +2248,7 @@ function confirmDeleteCourse(courseId) {
     }
 
     function logout() {
+      localStorage.removeItem('sc_saved_session');
       stopAutoSync();
       activeRole = 'login';
       teacherPin = '';
@@ -2045,6 +2322,7 @@ function confirmDeleteCourse(courseId) {
       google.script.run
         .withSuccessHandler(function() {
           studentSessionPass = p1;
+          updateSavedSessionCreds({ pass: p1 });
           updateSyncBadge('student');
           showLoading(false);
           Swal.fire({ icon: 'success', title: 'เปลี่ยนรหัสผ่านเรียบร้อย 🐱', timer: 1500, showConfirmButton: false });
@@ -2288,6 +2566,8 @@ function confirmDeleteCourse(courseId) {
           showView('teacherView');
           showLoading(false);
           startAutoSync();
+          saveRememberedSession({ role: 'teacher', teacherId: activeTeacherId, pin: pin });
+          saveRememberedSession({ role: 'student', teacherId: activeTeacherId, room: room, studentId: sid, pass: pass });
         })
         .withFailureHandler(function(err) {
           showLoading(false);
@@ -3220,7 +3500,11 @@ function confirmDeleteCourse(courseId) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-window.addEventListener('DOMContentLoaded', initPortal);
+window.addEventListener('DOMContentLoaded', function() {
+  updateLiveClock();
+  setInterval(updateLiveClock, 1000);
+  initPortal();
+});
   </script>
 </body>
 </html>
