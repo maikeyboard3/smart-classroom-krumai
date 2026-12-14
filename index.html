@@ -296,6 +296,7 @@
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           <span id="stuSyncStatus" class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🟢 ซิงก์อัตโนมัติ</span>
+          <button onclick="openStudentAvatarModal()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🖼️ รูปโปรไฟล์</button>
           <button onclick="openStudentChangePassModal()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🔑 เปลี่ยนรหัสผ่าน</button>
           <button onclick="syncStudentNow(false)" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🔄 ซิงก์ทันที</button>
           <button onclick="logout()" class="px-3.5 py-1.5 rounded-xl bg-white text-theme font-semibold text-xs shadow">🚪 ออกจากระบบ</button>
@@ -307,7 +308,11 @@
       <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-theme-soft space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            <div id="stuProfileEmoji" class="w-14 h-14 rounded-2xl bg-theme-light flex items-center justify-center text-3xl shrink-0">🐱</div>
+            <button type="button" onclick="openStudentAvatarModal()" title="คลิกเพื่อเปลี่ยนรูปโปรไฟล์"
+              class="relative w-16 h-16 rounded-2xl bg-theme-light border-2 border-theme-soft flex items-center justify-center text-3xl shrink-0 overflow-hidden group hover:scale-105 transition shadow-sm">
+              <div id="stuProfileEmoji" class="w-full h-full flex items-center justify-center">🐱</div>
+              <span class="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[10px] py-0.5 text-center opacity-90 group-hover:opacity-100">📷 เปลี่ยน</span>
+            </button>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span id="stuProfileRoom" class="px-3 py-0.5 rounded-full text-xs font-bold bg-theme text-white">ชั้นเรียน</span>
@@ -777,6 +782,49 @@
           <button type="submit" class="px-5 py-2 rounded-xl btn-theme text-sm font-semibold shadow">💾 บันทึกรหัสผ่านใหม่</button>
         </div>
       </form>
+    </div>
+  </div>
+
+<!-- Modal: นักเรียนเปลี่ยนรูปโปรไฟล์ -->
+  <div id="studentAvatarModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-theme text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">🖼️ เปลี่ยนรูปโปรไฟล์ของฉัน</h3>
+        <button onclick="closeModal('studentAvatarModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <!-- ตัวอย่างรูปโปรไฟล์ -->
+        <div class="flex flex-col items-center gap-2">
+          <div id="avatarPreviewBox" class="w-24 h-24 rounded-3xl bg-theme-light border-2 border-theme flex items-center justify-center text-5xl overflow-hidden shadow-md">
+            🐱
+          </div>
+          <p class="text-[11px] text-gray-500">ตัวอย่างรูปโปรไฟล์ที่จะแสดงในห้องเรียน</p>
+        </div>
+
+        <!-- 1. อัปโหลดรูปจากเครื่อง -->
+        <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-theme-soft space-y-2">
+          <label class="block text-xs font-bold text-gray-700">📸 อัปโหลดรูปภาพจากเครื่อง (JPG / PNG)</label>
+          <input id="stuAvatarFileInput" type="file" accept="image/*" onchange="onSelectAvatarFile(event)"
+            class="block w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-theme file:text-white hover:file:opacity-90 cursor-pointer">
+          <p class="text-[11px] text-gray-400">ระบบจะปรับขนาดและครอปเป็นสี่เหลี่ยมจัตุรัสให้อัตโนมัติ</p>
+        </div>
+
+        <!-- 2. เลือกอวตารการ์ตูนน่ารักๆ -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-gray-700">✨ หรือเลือกอวตารน่ารักๆ</label>
+            <button type="button" onclick="pickStudentAvatarPreset('')" class="text-[11px] text-theme hover:underline font-medium">
+              🔄 ใช้ไอคอนตามธีมห้องเรียน
+            </button>
+          </div>
+          <div id="avatarEmojiGrid" class="grid grid-cols-8 gap-1.5"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="closeModal('studentAvatarModal')" class="px-4 py-2 rounded-xl border text-gray-600 text-sm">ยกเลิก</button>
+          <button type="button" onclick="handleSaveStudentAvatar()" class="px-5 py-2 rounded-xl btn-theme text-sm font-semibold shadow">💾 บันทึกรูปโปรไฟล์</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1296,6 +1344,20 @@
       setTimeout(() => pop.remove(), 750);
     });
 
+function renderStudentAvatar() {
+      const el = document.getElementById('stuProfileEmoji');
+      if (!el) return;
+      const preset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
+      const avatar = (studentState && studentState.profile && studentState.profile.avatar) ? studentState.profile.avatar : '';
+      if (avatar && (avatar.indexOf('data:image/') === 0 || avatar.indexOf('http') === 0)) {
+        el.innerHTML = '<img src="' + escapeHtml(avatar) + '" alt="Profile" class="w-full h-full object-cover" onerror="this.parentElement.textContent=\'' + preset.emoji + '\'">';
+      } else if (avatar) {
+        el.textContent = avatar;
+      } else {
+        el.textContent = preset.emoji;
+      }
+    }
+
     function applyBranding(s) {
       s = s || {};
       const presetKey = THEME_PRESETS[s.theme_preset] ? s.theme_preset : 'cat';
@@ -1328,8 +1390,7 @@
       document.querySelectorAll('.sysNameLabel').forEach(el => el.textContent = sysName);
 
       // อัปเดตไอคอนและหัวข้อมาสคอตตามธีม
-      const stuEmojiEl = document.getElementById('stuProfileEmoji');
-      if (stuEmojiEl) stuEmojiEl.textContent = preset.emoji;
+      renderStudentAvatar();
       const stuMascotEmoji = document.getElementById('stuMascotEmoji');
       if (stuMascotEmoji) stuMascotEmoji.textContent = preset.emoji;
       const stuMascotTitle = document.getElementById('stuMascotTitle');
@@ -1588,6 +1649,95 @@
         .changeStudentPassword(studentState.profile.room, studentState.profile.id, oldP, p1);
     }
 
+// ---------- Student Profile Avatar Picker & Upload ----------
+    const AVATAR_CHOICES = ['🐱','🐶','🐰','🦊','🐻','🐼','🐨','🦁','🐯','🐸','🐧','🐳','🦄','🦉','🤖','🧑‍🚀'];
+    let draftStudentAvatar = '';
+
+    function openStudentAvatarModal() {
+      draftStudentAvatar = (studentState && studentState.profile && studentState.profile.avatar) ? studentState.profile.avatar : '';
+      const fileInput = document.getElementById('stuAvatarFileInput');
+      if (fileInput) fileInput.value = '';
+
+      const grid = document.getElementById('avatarEmojiGrid');
+      if (grid) {
+        grid.innerHTML = AVATAR_CHOICES.map(em =>
+          `<button type="button" onclick="pickStudentAvatarPreset('${em}')"
+            class="h-9 rounded-xl border border-gray-200 hover:border-theme hover:bg-theme-light flex items-center justify-center text-lg transition">${em}</button>`
+        ).join('');
+      }
+      updateAvatarPreviewBox();
+      openModal('studentAvatarModal');
+    }
+
+    function pickStudentAvatarPreset(val) {
+      draftStudentAvatar = val;
+      const fileInput = document.getElementById('stuAvatarFileInput');
+      if (fileInput) fileInput.value = '';
+      updateAvatarPreviewBox();
+    }
+
+    function updateAvatarPreviewBox() {
+      const box = document.getElementById('avatarPreviewBox');
+      if (!box) return;
+      const preset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
+      if (draftStudentAvatar && (draftStudentAvatar.indexOf('data:image/') === 0 || draftStudentAvatar.indexOf('http') === 0)) {
+        box.innerHTML = '<img src="' + escapeHtml(draftStudentAvatar) + '" alt="Preview" class="w-full h-full object-cover">';
+      } else if (draftStudentAvatar) {
+        box.textContent = draftStudentAvatar;
+      } else {
+        box.textContent = preset.emoji;
+      }
+    }
+
+    function onSelectAvatarFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        Swal.fire('ไฟล์ไม่ถูกต้อง', 'กรุณาเลือกไฟล์รูปภาพ (JPG, PNG, WebP)', 'warning');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          // ครอปตรงกลางเป็นสี่เหลี่ยมจัตุรัสและย่อขนาดเหลือ 160x160px
+          const size = 160;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          draftStudentAvatar = canvas.toDataURL('image/jpeg', 0.8);
+          updateAvatarPreviewBox();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleSaveStudentAvatar() {
+      closeModal('studentAvatarModal');
+      showLoading(true, 'กำลังบันทึกรูปโปรไฟล์...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (studentState && studentState.profile) {
+            studentState.profile.avatar = res.avatar || '';
+          }
+          renderStudentAvatar();
+          updateSyncBadge('student');
+          showLoading(false);
+          Swal.fire({ icon: 'success', title: 'เปลี่ยนรูปโปรไฟล์เรียบร้อย! ✨', timer: 1300, showConfirmButton: false });
+        })
+        .withFailureHandler(function(err) {
+          showLoading(false);
+          Swal.fire('ผิดพลาด', err.message || 'ไม่สามารถบันทึกรูปโปรไฟล์ได้', 'error');
+        })
+        .updateStudentAvatar(studentState.profile.room, studentState.profile.id, studentSessionPass, draftStudentAvatar);
+    }
+    
     function switchStudentTab(tab) {
       const map = { scores: ['stuTabScores', 'stuPanelScores'], tasks: ['stuTabTasks', 'stuPanelTasks'], attendance: ['stuTabAttendance', 'stuPanelAttendance'] };
       Object.keys(map).forEach(k => {
@@ -1611,6 +1761,7 @@
       document.getElementById('stuProfileNo').textContent = p.no || '-';
       document.getElementById('stuProfileId').textContent = p.id;
       document.getElementById('stuEnrolledRoomLabel').textContent = p.room;
+      renderStudentAvatar(); // 👈 เพิ่มบรรทัดนี้
 
       document.getElementById('stuCourseCardsGrid').innerHTML = (studentState.courses || []).map(c => {
         const active = c.courseId === studentActiveCourseId;
