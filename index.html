@@ -12,6 +12,13 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
   <style>
+    /* ป้องกันมือถือ iOS ซูมหน้าจออัตโนมัติเวลาแตะช่องพิมพ์ */
+@media screen and (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
     :root {
       --theme-color: #F97316;
       --theme-soft: rgba(249, 115, 22, 0.07);
@@ -262,17 +269,17 @@
        VIEW 1: หน้าเข้าสู่ระบบ (เลือกโหมด นักเรียน / คุณครู)
        ========================================================= -->
   <section id="loginView" class="flex-1 flex flex-col items-center justify-center p-4">
-    <div class="max-w-lg w-full mb-3 flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur-sm px-3.5 py-2 rounded-2xl shadow-sm border border-theme-soft">
-   <span class="live-clock-display text-xs font-semibold text-gray-700">🕒 กำลังโหลดเวลา...</span>
-   <div class="flex items-center gap-1.5">
-     <button type="button" onclick="toggleThemeEffects()" class="fx-toggle-btn px-2.5 py-1 rounded-xl bg-orange-50 hover:bg-orange-100 text-theme border border-theme-soft text-xs font-semibold transition">
-       ✨ เอฟเฟค: เปิด
-     </button>
-     <button type="button" onclick="toggleDarkMode()" class="dark-toggle-btn px-2.5 py-1 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold transition">
-       🌙 กลางคืน
-     </button>
-   </div>
- </div>
+    <div class="max-w-lg w-full mb-3 flex items-center justify-between gap-2 bg-white/90 backdrop-blur-sm px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl shadow-sm border border-theme-soft">
+      <span class="live-clock-display text-[11px] sm:text-xs font-semibold text-gray-700 whitespace-nowrap">🕒 --:--:--</span>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="toggleThemeEffects()" title="เปิด/ปิดเอฟเฟค" class="fx-toggle-btn px-2.5 py-1 rounded-xl bg-orange-50 hover:bg-orange-100 text-theme border border-theme-soft text-[11px] sm:text-xs font-semibold transition whitespace-nowrap">
+          ✨ <span class="hidden sm:inline">เอฟเฟค: เปิด</span>
+        </button>
+        <button type="button" onclick="toggleDarkMode()" title="สลับโหมดกลางวัน/กลางคืน" class="dark-toggle-btn px-2.5 py-1 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] sm:text-xs font-semibold transition whitespace-nowrap">
+          🌙 <span class="hidden sm:inline">กลางคืน</span>
+        </button>
+      </div>
+    </div>
     <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-theme-soft overflow-hidden">
       <div class="bg-theme text-white p-6 text-center relative">
         <div id="loginLogo" class="w-20 h-20 mx-auto rounded-2xl bg-white p-1.5 shadow-lg flex items-center justify-center overflow-hidden cat-float"></div>
@@ -392,15 +399,16 @@
             <p id="stuWelcomeText" class="text-xs text-white/90">ห้องเรียนออนไลน์สำหรับนักเรียน</p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-          <span class="live-clock-display px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🕒 --:--:--</span>
-       <button type="button" onclick="toggleThemeEffects()" class="fx-toggle-btn px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">✨ เอฟเฟค: เปิด</button>
-       <button type="button" onclick="toggleDarkMode()" class="dark-toggle-btn px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🌙 กลางคืน</button>
-          <span id="stuSyncStatus" class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🟢 ซิงก์อัตโนมัติ</span>
-          <button onclick="openStudentAvatarModal()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🖼️ รูปโปรไฟล์</button>
-          <button onclick="openStudentChangePassModal()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🔑 เปลี่ยนรหัสผ่าน</button>
-          <button onclick="syncStudentNow(false)" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🔄 ซิงก์ทันที</button>
-          <button onclick="logout()" class="px-3.5 py-1.5 rounded-xl bg-white text-theme font-semibold text-xs shadow">🚪 ออกจากระบบ</button>
+        <div class="flex items-center gap-1 sm:gap-2 flex-wrap">
+          <span class="live-clock-display px-2 py-1 rounded-full bg-white/15 text-[11px] font-medium whitespace-nowrap">🕒 --:--:--</span>
+          <button type="button" onclick="toggleThemeEffects()" title="เปิด/ปิดเอฟเฟค" class="fx-toggle-btn px-2.5 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium whitespace-nowrap">✨ <span class="hidden sm:inline">เอฟเฟค: เปิด</span></button>
+          <button type="button" onclick="toggleDarkMode()" title="กลางวัน/กลางคืน" class="dark-toggle-btn px-2.5 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium whitespace-nowrap">🌙 <span class="hidden sm:inline">กลางคืน</span></button>
+          <span id="teaSyncStatus" class="hidden xl:inline-block px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🟢 ซิงก์อัตโนมัติ</span>
+          <a id="openSheetBtn" href="#" target="_blank" class="hidden px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium items-center gap-1">📊 <span class="hidden md:inline">Sheet</span></a>
+          <button onclick="openModal('excelSyncGuideModal')" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">📖 <span class="hidden md:inline">วิธีซิงก์ชีต</span></button>
+          <button onclick="handleReimport()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">📥 <span class="hidden sm:inline">ซิงก์ชีต</span></button>
+          <button onclick="openSettingsModal()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">⚙️ <span class="hidden sm:inline">ตั้งค่า</span></button>
+          <button onclick="logout()" class="px-3 py-1 sm:py-1.5 rounded-xl bg-white text-theme font-semibold text-[11px] sm:text-xs shadow">🚪 <span class="hidden sm:inline">ออกจากระบบ</span></button>
         </div>
       </div>
     </header>
@@ -548,16 +556,15 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-          <span class="live-clock-display px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🕒 --:--:--</span>
-       <button type="button" onclick="toggleThemeEffects()" class="fx-toggle-btn px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">✨ เอฟเฟค: เปิด</button>
-       <button type="button" onclick="toggleDarkMode()" class="dark-toggle-btn px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">🌙 กลางคืน</button>
-          <span id="teaSyncStatus" class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🟢 ซิงก์อัตโนมัติ</span>
-          <a id="openSheetBtn" href="#" target="_blank" class="hidden px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium items-center gap-1">📊 Sheet</a>
-          <button onclick="openModal('excelSyncGuideModal')" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">📖 วิธีซิงก์ชีต</button>
-          <button onclick="handleReimport()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">📥 ซิงก์ชีต</button>
-          <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium">⚙️ ตั้งค่า</button>
-          <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-white text-theme font-semibold text-xs shadow">🚪 ออกจากระบบ</button>
+        <div class="flex items-center gap-1 sm:gap-2 flex-wrap">
+          <span class="live-clock-display px-2 py-1 rounded-full bg-white/15 text-[11px] font-medium whitespace-nowrap">🕒 --:--:--</span>
+          <button type="button" onclick="toggleThemeEffects()" title="เปิด/ปิดเอฟเฟค" class="fx-toggle-btn px-2.5 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium whitespace-nowrap">✨ <span class="hidden sm:inline">เอฟเฟค: เปิด</span></button>
+          <button type="button" onclick="toggleDarkMode()" title="กลางวัน/กลางคืน" class="dark-toggle-btn px-2.5 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium whitespace-nowrap">🌙 <span class="hidden sm:inline">กลางคืน</span></button>
+          <span id="stuSyncStatus" class="hidden md:inline-block px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🟢 ซิงก์อัตโนมัติ</span>
+          <button onclick="openStudentAvatarModal()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">🖼️ <span class="hidden sm:inline">รูปโปรไฟล์</span></button>
+          <button onclick="openStudentChangePassModal()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">🔑 <span class="hidden sm:inline">เปลี่ยนรหัสผ่าน</span></button>
+          <button onclick="syncStudentNow(false)" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">🔄 <span class="hidden sm:inline">ซิงก์ทันที</span></button>
+          <button onclick="logout()" class="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-white text-theme font-semibold text-[11px] sm:text-xs shadow">🚪 <span class="hidden sm:inline">ออกจากระบบ</span></button>
         </div>
       </div>
     </header>
@@ -1613,53 +1620,59 @@
  let fxEnabled = localStorage.getItem('sc_fx_enabled') !== 'false';
 
  function applyDarkModePreference() {
-   localStorage.setItem('sc_dark_mode', isDarkMode ? 'true' : 'false');
-   document.body.classList.toggle('dark-mode', isDarkMode);
-   const preset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
-   document.body.style.backgroundColor = isDarkMode ? '#0F172A' : (preset.bg || '#FFF7ED');
-   document.querySelectorAll('.dark-toggle-btn').forEach(btn => {
-     btn.textContent = isDarkMode ? '☀️ กลางวัน' : '🌙 กลางคืน';
-   });
- }
+      localStorage.setItem('sc_dark_mode', isDarkMode ? 'true' : 'false');
+      document.body.classList.toggle('dark-mode', isDarkMode);
+      const preset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
+      document.body.style.backgroundColor = isDarkMode ? '#0F172A' : (preset.bg || '#FFF7ED');
+      document.querySelectorAll('.dark-toggle-btn').forEach(btn => {
+        btn.innerHTML = isDarkMode
+          ? '☀️ <span class="hidden sm:inline">กลางวัน</span>'
+          : '🌙 <span class="hidden sm:inline">กลางคืน</span>';
+      });
+    }
 
- function toggleDarkMode() {
-   isDarkMode = !isDarkMode;
-   applyDarkModePreference();
- }
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      applyDarkModePreference();
+    }
 
- function applyFxPreference() {
-   localStorage.setItem('sc_fx_enabled', fxEnabled ? 'true' : 'false');
-   const layer = document.getElementById('themeFxLayer');
-   if (layer) {
-     if (!fxEnabled) {
-       layer.style.display = 'none';
-       layer.innerHTML = '';
-       renderedFxKey = '';
-     } else {
-       layer.style.display = 'block';
-       renderedFxKey = '';
-       renderThemeEffects(activeThemePreset);
-     }
-   }
-   document.querySelectorAll('.fx-toggle-btn').forEach(btn => {
-     btn.textContent = fxEnabled ? '✨ เอฟเฟค: เปิด' : '🚫 เอฟเฟค: ปิด';
-   });
- }
+    function applyFxPreference() {
+      localStorage.setItem('sc_fx_enabled', fxEnabled ? 'true' : 'false');
+      const layer = document.getElementById('themeFxLayer');
+      if (layer) {
+        if (!fxEnabled) {
+          layer.style.display = 'none';
+          layer.innerHTML = '';
+          renderedFxKey = '';
+        } else {
+          layer.style.display = 'block';
+          renderedFxKey = '';
+          renderThemeEffects(activeThemePreset);
+        }
+      }
+      document.querySelectorAll('.fx-toggle-btn').forEach(btn => {
+        btn.innerHTML = fxEnabled
+          ? '✨ <span class="hidden sm:inline">เอฟเฟค: เปิด</span>'
+          : '🚫 <span class="hidden sm:inline">เอฟเฟค: ปิด</span>';
+      });
+    }
 
- function toggleThemeEffects() {
-   fxEnabled = !fxEnabled;
-   applyFxPreference();
- }
+    function toggleThemeEffects() {
+      fxEnabled = !fxEnabled;
+      applyFxPreference();
+    }
 
- function updateLiveClock() {
-   const now = new Date();
-   const thaiMonths = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-   const text = '🕒 ' + now.getDate() + ' ' + thaiMonths[now.getMonth()] + ' ' + (now.getFullYear() + 543) +
-     ' • ' + String(now.getHours()).padStart(2, '0') + ':' +
-     String(now.getMinutes()).padStart(2, '0') + ':' +
-     String(now.getSeconds()).padStart(2, '0');
-   document.querySelectorAll('.live-clock-display').forEach(el => { el.textContent = text; });
- }
+    function updateLiveClock() {
+      const now = new Date();
+      const thaiMonths = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+      const datePart = now.getDate() + ' ' + thaiMonths[now.getMonth()] + ' ' + (now.getFullYear() + 543) + ' • ';
+      const timePart = String(now.getHours()).padStart(2, '0') + ':' +
+        String(now.getMinutes()).padStart(2, '0') + ':' +
+        String(now.getSeconds()).padStart(2, '0');
+      document.querySelectorAll('.live-clock-display').forEach(el => {
+        el.innerHTML = '🕒 <span class="hidden sm:inline">' + datePart + '</span>' + timePart;
+      });
+    }
 
  function getDeviceId() {
    let did = localStorage.getItem('sc_device_id');
