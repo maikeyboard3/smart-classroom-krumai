@@ -206,7 +206,7 @@
       <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-theme-soft space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            <div class="w-14 h-14 rounded-2xl bg-theme-light flex items-center justify-center text-3xl shrink-0">🐱</div>
+            <div id="stuProfileEmoji" class="w-14 h-14 rounded-2xl bg-theme-light flex items-center justify-center text-3xl shrink-0">🐱</div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span id="stuProfileRoom" class="px-3 py-0.5 rounded-full text-xs font-bold bg-theme text-white">ชั้นเรียน</span>
@@ -798,6 +798,33 @@
           <input id="setTeacherPin" type="text" required class="w-full px-3 py-2 rounded-xl border text-sm font-mono">
         </div>
         <div>
+          <!-- 👇 เพิ่มกล่องเลือกธีมเทศกาลและธีมน่ารักๆ ตรงนี้ -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1.5">🎨 เลือกธีมห้องเรียน (เปลี่ยนให้ทั้งครูและนักเรียน)</label>
+          <input type="hidden" id="setThemePreset" value="cat">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="presetBtn_cat" onclick="selectThemePreset('cat')"
+              class="preset-btn flex items-center gap-2 p-2.5 rounded-xl border-2 border-gray-200 text-left text-xs font-semibold hover:bg-orange-50 transition">
+              <span class="text-lg">🐱</span>
+              <div><div>แมวส้มจอมซน</div><div class="text-[10px] text-gray-400 font-normal">ธีมหลักอบอุ่น</div></div>
+            </button>
+            <button type="button" id="presetBtn_christmas" onclick="selectThemePreset('christmas')"
+              class="preset-btn flex items-center gap-2 p-2.5 rounded-xl border-2 border-gray-200 text-left text-xs font-semibold hover:bg-red-50 transition">
+              <span class="text-lg">🎄</span>
+              <div><div>คริสต์มาสซานต้า</div><div class="text-[10px] text-gray-400 font-normal">เทศกาลคริสต์มาส</div></div>
+            </button>
+            <button type="button" id="presetBtn_sakura" onclick="selectThemePreset('sakura')"
+              class="preset-btn flex items-center gap-2 p-2.5 rounded-xl border-2 border-gray-200 text-left text-xs font-semibold hover:bg-pink-50 transition">
+              <span class="text-lg">🌸</span>
+              <div><div>ซากุระบันนี่</div><div class="text-[10px] text-gray-400 font-normal">พาสเทลหวานละมุน</div></div>
+            </button>
+            <button type="button" id="presetBtn_ocean" onclick="selectThemePreset('ocean')"
+              class="preset-btn flex items-center gap-2 p-2.5 rounded-xl border-2 border-gray-200 text-left text-xs font-semibold hover:bg-sky-50 transition">
+              <span class="text-lg">🐳</span>
+              <div><div>วาฬน้อยทะเลใส</div><div class="text-[10px] text-gray-400 font-normal">ฟ้าสดใสน่ารัก</div></div>
+            </button>
+          </div>
+        </div>
           <label class="block text-xs text-gray-600 mb-1">สีธีมหลัก</label>
           <div class="flex items-center gap-2">
             <input id="setColorPicker" type="color" onchange="document.getElementById('setColorHex').value=this.value" class="w-11 h-10 rounded-lg border cursor-pointer p-0.5">
@@ -869,138 +896,122 @@
        สคริปต์หลักของระบบ Smart Classroom (พร้อม Real-Time Auto-Sync)
        ========================================================= -->
   <script>
-    const ORANGE_CAT_SVG = `
-      <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="18,45 12,12 42,26" fill="#FB923C" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/>
-        <polygon points="82,45 88,12 58,26" fill="#FB923C" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/>
-        <polygon points="21,39 18,20 35,28" fill="#FDBA74"/>
-        <polygon points="79,39 82,20 65,28" fill="#FDBA74"/>
-        <ellipse cx="50" cy="57" rx="36" ry="31" fill="#FB923C" stroke="#C2410C" stroke-width="3"/>
-        <path d="M50 27 L50 38 M42 29 L44 37 M58 29 L56 37" stroke="#C2410C" stroke-width="3" stroke-linecap="round"/>
-        <ellipse cx="50" cy="67" rx="18" ry="12" fill="#FFF7ED"/>
-        <circle cx="35" cy="54" r="5" fill="#1F2937"/>
-        <circle cx="65" cy="54" r="5" fill="#1F2937"/>
-        <circle cx="33.5" cy="52.5" r="1.8" fill="#FFFFFF"/>
-        <circle cx="63.5" cy="52.5" r="1.8" fill="#FFFFFF"/>
-        <ellipse cx="26" cy="62" rx="5.5" ry="3" fill="#FDA4AF" opacity="0.8"/>
-        <ellipse cx="74" cy="62" rx="5.5" ry="3" fill="#FDA4AF" opacity="0.8"/>
-        <polygon points="46,61 54,61 50,65" fill="#EC4899"/>
-        <path d="M50 65 Q46 71 42 68 M50 65 Q54 71 58 68" fill="none" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M10 58 L24 60 M10 66 L24 65 M90 58 L76 60 M90 66 L76 65" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>`;
-
-    const GRADES_ORDER = ['4', '3.5', '3', '2.5', '2', '1.5', '1', '0'];
-    const CAT_NOTES = {
-      '4':   'เมี้ยว~ ยอดเยี่ยมมาก! ทำผลงานได้ระดับท็อป รักษามาตรฐานนี้ไว้นะ!',
-      '3.5': 'เมี้ยว~ เก่งมากเลย! อีกนิดเดียวก็ถึงเกรด 4 แล้ว สู้ต่อไปนะ!',
-      '3':   'เมี้ยว~ ผลงานดีมาก มีความสม่ำเสมอ เติมความมั่นใจอีกนิดไปได้ไกลกว่านี้แน่นอน!',
-      '2.5': 'เมี้ยว~ ทำได้ดีขึ้นเรื่อยๆ ลองทบทวนและเก็บคะแนนเพิ่มเติมอีกหน่อยนะ!',
-      '2':   'เมี้ยว~ ผ่านเกณฑ์ระดับพอใช้แล้ว ลองเน้นคะแนนเก็บและส่งงานให้ครบนะ!',
-      '1.5': 'เมี้ยว~ ผ่านเกณฑ์แล้ว แต่อย่าเพิ่งหยุดนะ มาขยันเพิ่มไปด้วยกัน!',
-      '1':   'เมี้ยว~ ผ่านแบบฉิวเฉียดเลย ครั้งหน้าลองส่งงานให้ครบและมาปรึกษาครูได้นะ!',
-      '0':   'เมี้ยว~ ตอนนี้คะแนนยังไม่ครบหรือยังไม่ถึงเกณฑ์ มาส่งงานและสอบเพิ่มเติมกับครูได้นะ!'
+    const THEME_PRESETS = {
+      cat: {
+        name: 'แมวส้มจอมซน',
+        color: '#F97316',
+        bg: '#FFF7ED',
+        emoji: '🐱',
+        notePrefix: 'เมี้ยว~',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="18,45 12,12 42,26" fill="#FB923C" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="82,45 88,12 58,26" fill="#FB923C" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="21,39 18,20 35,28" fill="#FDBA74"/>
+            <polygon points="79,39 82,20 65,28" fill="#FDBA74"/>
+            <ellipse cx="50" cy="57" rx="36" ry="31" fill="#FB923C" stroke="#C2410C" stroke-width="3"/>
+            <path d="M50 27 L50 38 M42 29 L44 37 M58 29 L56 37" stroke="#C2410C" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="50" cy="67" rx="18" ry="12" fill="#FFF7ED"/>
+            <circle cx="35" cy="54" r="5" fill="#1F2937"/><circle cx="65" cy="54" r="5" fill="#1F2937"/>
+            <circle cx="33.5" cy="52.5" r="1.8" fill="#FFFFFF"/><circle cx="63.5" cy="52.5" r="1.8" fill="#FFFFFF"/>
+            <ellipse cx="26" cy="62" rx="5.5" ry="3" fill="#FDA4AF" opacity="0.8"/>
+            <ellipse cx="74" cy="62" rx="5.5" ry="3" fill="#FDA4AF" opacity="0.8"/>
+            <polygon points="46,61 54,61 50,65" fill="#EC4899"/>
+            <path d="M50 65 Q46 71 42 68 M50 65 Q54 71 58 68" fill="none" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`
+      },
+      christmas: {
+        name: 'คริสต์มาสซานต้า',
+        color: '#DC2626',
+        bg: '#FEF2F2',
+        emoji: '🎅',
+        notePrefix: 'โฮ่ โฮ่ โฮ่~ 🎄',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="18,48 13,22 38,34" fill="#FB923C" stroke="#9A3412" stroke-width="2.5"/>
+            <polygon points="82,48 87,22 62,34" fill="#FB923C" stroke="#9A3412" stroke-width="2.5"/>
+            <ellipse cx="50" cy="62" rx="34" ry="28" fill="#FB923C" stroke="#9A3412" stroke-width="2.8"/>
+            <ellipse cx="50" cy="70" rx="17" ry="11" fill="#FFF7ED"/>
+            <circle cx="36" cy="59" r="4.5" fill="#1F2937"/><circle cx="64" cy="59" r="4.5" fill="#1F2937"/>
+            <circle cx="34.5" cy="57.5" r="1.6" fill="#FFFFFF"/><circle cx="62.5" cy="57.5" r="1.6" fill="#FFFFFF"/>
+            <ellipse cx="27" cy="66" rx="5" ry="2.8" fill="#FDA4AF"/>
+            <ellipse cx="73" cy="66" rx="5" ry="2.8" fill="#FDA4AF"/>
+            <polygon points="46,65 54,65 50,69" fill="#DC2626"/>
+            <path d="M50 69 Q46 74 42 71 M50 69 Q54 74 58 71" fill="none" stroke="#9A3412" stroke-width="2.3" stroke-linecap="round"/>
+            <!-- หมวกซานต้า -->
+            <path d="M22 40 Q48 8 78 38 L85 24 Q65 4 32 22 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="20" y="34" width="60" height="11" rx="5.5" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+            <circle cx="86" cy="24" r="6.5" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+            <circle cx="72" cy="39" r="3" fill="#16A34A"/><circle cx="76" cy="41" r="2.5" fill="#DC2626"/>
+          </svg>`
+      },
+      sakura: {
+        name: 'ซากุระบันนี่',
+        color: '#EC4899',
+        bg: '#FDF2F8',
+        emoji: '🐰',
+        notePrefix: 'ปุยปุย~ 🌸',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="34" cy="26" rx="9" ry="22" transform="rotate(-10 34 26)" fill="#FFF1F2" stroke="#DB2777" stroke-width="2.8"/>
+            <ellipse cx="66" cy="26" rx="9" ry="22" transform="rotate(10 66 26)" fill="#FFF1F2" stroke="#DB2777" stroke-width="2.8"/>
+            <ellipse cx="34" cy="27" rx="4.5" ry="15" transform="rotate(-10 34 27)" fill="#FBCFE8"/>
+            <ellipse cx="66" cy="27" rx="4.5" ry="15" transform="rotate(10 66 27)" fill="#FBCFE8"/>
+            <ellipse cx="50" cy="62" rx="34" ry="28" fill="#FFF1F2" stroke="#DB2777" stroke-width="2.8"/>
+            <circle cx="37" cy="58" r="4.8" fill="#1F2937"/><circle cx="63" cy="58" r="4.8" fill="#1F2937"/>
+            <circle cx="35.5" cy="56.5" r="1.7" fill="#FFFFFF"/><circle cx="61.5" cy="56.5" r="1.7" fill="#FFFFFF"/>
+            <ellipse cx="27" cy="66" rx="6" ry="3.2" fill="#F472B6" opacity="0.65"/>
+            <ellipse cx="73" cy="66" rx="6" ry="3.2" fill="#F472B6" opacity="0.65"/>
+            <polygon points="47,64 53,64 50,67" fill="#EC4899"/>
+            <path d="M50 67 Q46 72 43 69 M50 67 Q54 72 57 69" fill="none" stroke="#BE185D" stroke-width="2.3" stroke-linecap="round"/>
+            <!-- ดอกซากุระติดหู -->
+            <circle cx="71" cy="39" r="7" fill="#F472B6"/><circle cx="71" cy="39" r="2.5" fill="#FEF08A"/>
+          </svg>`
+      },
+      ocean: {
+        name: 'วาฬน้อยทะเลใส',
+        color: '#0284C7',
+        bg: '#F0F9FF',
+        emoji: '🐳',
+        notePrefix: 'บุ๋งบุ๋ง~ 🐳',
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <!-- น้ำพุบนหัว -->
+            <path d="M50 26 Q42 12 34 18 M50 26 Q58 12 66 18 M50 26 L50 11" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+            <!-- หางวาฬ -->
+            <path d="M80 62 Q94 48 92 60 Q95 72 80 68 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- ลำตัว -->
+            <ellipse cx="48" cy="58" rx="35" ry="27" fill="#38BDF8" stroke="#0369A1" stroke-width="2.8"/>
+            <path d="M16 64 Q48 82 80 64 Q72 84 48 84 Q24 84 16 64 Z" fill="#E0F2FE"/>
+            <circle cx="34" cy="54" r="4.8" fill="#1F2937"/><circle cx="58" cy="54" r="4.8" fill="#1F2937"/>
+            <circle cx="32.5" cy="52.5" r="1.7" fill="#FFFFFF"/><circle cx="56.5" cy="52.5" r="1.7" fill="#FFFFFF"/>
+            <ellipse cx="26" cy="61" rx="5" ry="2.8" fill="#FDA4AF" opacity="0.85"/>
+            <ellipse cx="66" cy="61" rx="5" ry="2.8" fill="#FDA4AF" opacity="0.85"/>
+            <path d="M42 63 Q46 68 51 63" fill="none" stroke="#0369A1" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`
+      }
     };
 
-    const AUTO_SYNC_MS = 12000; // ซิงก์อัตโนมัติทุก 12 วินาที
-    let autoSyncTimer = null;
-    let isSyncing = false;
-    let activeRole = 'login'; // 'login' | 'student' | 'teacher'
-
-    let portalData = { settings: {}, rooms: [], courses: [], roster: [] };
-    let selectedLoginStudent = null;
-    let teacherPin = '';
-    let teacherState = { settings: {}, courses: [], students: [], attendance: [], assignments: [], sheetUrl: '' };
-    let studentState = null;
-    let studentSessionPass = '';
-    let studentActiveCourseId = '';
-    let selectedCourseId = '';
-    let activeTeacherTab = 'scores';
-    let quickEditMode = false;
-    let showStudentPasswords = false;
-    let dirtyMap = {};
-    let attSubMode = 'daily';
-    let attDraft = {};
-    let attDirty = false;
-
-    document.addEventListener('DOMContentLoaded', function() {
-      document.getElementById('loadingCat').innerHTML = ORANGE_CAT_SVG;
-      initPortal();
-
-      // ซิงก์ข้อมูลทันทีเมื่อสลับแท็บหรือเปิดหน้าต่างกลับขึ้นมา
-      document.addEventListener('visibilitychange', function() {
-        if (!document.hidden && activeRole !== 'login') {
-          triggerAutoSync();
-        }
-      });
-    });
-
-    function showLoading(show, text) {
-      if (text) document.getElementById('loadingText').textContent = text;
-      document.getElementById('loadingOverlay').classList.toggle('hidden', !show);
-    }
-
-    function updateSyncBadge(role, statusText) {
-      const el = document.getElementById(role === 'teacher' ? 'teaSyncStatus' : 'stuSyncStatus');
-      if (!el) return;
-      if (statusText) {
-        el.textContent = statusText;
-        return;
-      }
-      const now = new Date();
-      const timeStr = [now.getHours(), now.getMinutes(), now.getSeconds()]
-        .map(n => String(n).padStart(2, '0')).join(':');
-      el.textContent = '🟢 อัปเดตล่าสุด ' + timeStr;
-    }
-
-    function startAutoSync() {
-      stopAutoSync();
-      autoSyncTimer = setInterval(triggerAutoSync, AUTO_SYNC_MS);
-    }
-
-    function stopAutoSync() {
-      if (autoSyncTimer) {
-        clearInterval(autoSyncTimer);
-        autoSyncTimer = null;
-      }
-    }
-
-    function isAnyModalOpen() {
-      const ids = ['studentModal', 'passwordManagerModal', 'studentChangePassModal', 'assignmentModal', 'reportModal', 'settingsModal'];
-      return ids.some(id => !document.getElementById(id).classList.contains('hidden'));
-    }
-
-    function triggerAutoSync() {
-      if (isSyncing || document.hidden) return;
-      if (activeRole === 'student' && studentState && studentSessionPass) {
-        if (isAnyModalOpen()) return;
-        syncStudentNow(true);
-      } else if (activeRole === 'teacher' && teacherPin) {
-        if (isAnyModalOpen()) return;
-        // ป้องกันการเขียนทับขณะคุณครูกำลังพิมพ์คะแนนด่วนหรือกำลังติ๊กเช็กชื่อค้างไว้
-        if (quickEditMode && Object.keys(dirtyMap).length > 0) return;
-        if (activeTeacherTab === 'attendance' && attSubMode === 'daily' && attDirty) return;
-        syncTeacherNow(true);
-      }
-    }
+    const ORANGE_CAT_SVG = THEME_PRESETS.cat.svg;
+    let activeThemePreset = 'cat';
 
     function fallbackCatLogo(img) {
-      if (img && img.parentElement) img.parentElement.innerHTML = ORANGE_CAT_SVG;
-    }
-
-    function hexToRgba(hex, alpha) {
-      const clean = String(hex || '#F97316').replace('#', '');
-      if (clean.length !== 6) return 'rgba(249, 115, 22, ' + alpha + ')';
-      return 'rgba(' + parseInt(clean.slice(0,2),16) + ',' + parseInt(clean.slice(2,4),16) + ',' + parseInt(clean.slice(4,6),16) + ',' + alpha + ')';
+      const preset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
+      if (img && img.parentElement) img.parentElement.innerHTML = preset.svg;
     }
 
     function applyBranding(s) {
       s = s || {};
-      const color = /^#[0-9A-Fa-f]{6}$/.test(s.theme_color) ? s.theme_color : '#F97316';
+      const presetKey = THEME_PRESETS[s.theme_preset] ? s.theme_preset : 'cat';
+      activeThemePreset = presetKey;
+      const preset = THEME_PRESETS[presetKey];
+
+      const color = /^#[0-9A-Fa-f]{6}$/.test(s.theme_color) ? s.theme_color : preset.color;
       document.documentElement.style.setProperty('--theme-color', color);
       document.documentElement.style.setProperty('--theme-soft', hexToRgba(color, 0.07));
       document.documentElement.style.setProperty('--theme-light', hexToRgba(color, 0.14));
       document.documentElement.style.setProperty('--theme-border', hexToRgba(color, 0.28));
-      document.body.style.backgroundColor = hexToRgba(color, 0.06);
+      document.body.style.backgroundColor = preset.bg || hexToRgba(color, 0.06);
 
       const sysName = s.system_name || 'Smart Classroom - ห้องเรียนอัจฉริยะ';
       const sub = s.subtitle || '';
@@ -1017,10 +1028,13 @@
       document.querySelectorAll('.devNameLabel').forEach(el => el.textContent = dev);
       document.querySelectorAll('.sysNameLabel').forEach(el => el.textContent = sysName);
 
+      const stuEmojiEl = document.getElementById('stuProfileEmoji');
+      if (stuEmojiEl) stuEmojiEl.textContent = preset.emoji;
+
       const logoHtml = s.logo_url
         ? '<img src="' + escapeHtml(s.logo_url) + '" alt="Logo" class="w-full h-full object-contain rounded-xl" onerror="fallbackCatLogo(this)">'
-        : ORANGE_CAT_SVG;
-      ['loginLogo', 'stuHeaderLogo', 'teaHeaderLogo', 'reportLogo'].forEach(id => {
+        : preset.svg;
+      ['loginLogo', 'stuHeaderLogo', 'teaHeaderLogo', 'reportLogo', 'loadingCat'].forEach(id => {
         const el = document.getElementById(id); if (el) el.innerHTML = logoHtml;
       });
     }
@@ -2188,13 +2202,30 @@
       openModal('reportModal');
     }
 
+    function selectThemePreset(key) {
+      const preset = THEME_PRESETS[key] || THEME_PRESETS.cat;
+      document.getElementById('setThemePreset').value = key;
+      pickColor(preset.color);
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.remove('border-theme', 'bg-theme-light');
+        btn.classList.add('border-gray-200');
+      });
+      const activeBtn = document.getElementById('presetBtn_' + key);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-gray-200');
+        activeBtn.classList.add('border-theme', 'bg-theme-light');
+      }
+    }
+
     function openSettingsModal() {
       const s = teacherState.settings || {};
-      const color = /^#[0-9A-Fa-f]{6}$/.test(s.theme_color) ? s.theme_color : '#F97316';
+      const presetKey = THEME_PRESETS[s.theme_preset] ? s.theme_preset : 'cat';
+      const color = /^#[0-9A-Fa-f]{6}$/.test(s.theme_color) ? s.theme_color : THEME_PRESETS[presetKey].color;
       document.getElementById('setSystemName').value = s.system_name || '';
       document.getElementById('setSubtitle').value = s.subtitle || '';
       document.getElementById('setDeveloper').value = s.developer_name || '';
       document.getElementById('setTeacherPin').value = s.teacher_pin || teacherPin;
+      selectThemePreset(presetKey);
       document.getElementById('setColorPicker').value = color;
       document.getElementById('setColorHex').value = color;
       document.getElementById('setLogoUrl').value = s.logo_url || '';
@@ -2214,11 +2245,12 @@
         subtitle: document.getElementById('setSubtitle').value.trim(),
         developer_name: document.getElementById('setDeveloper').value.trim(),
         teacher_pin: newPin,
+        theme_preset: document.getElementById('setThemePreset').value || 'cat',
         theme_color: document.getElementById('setColorHex').value.trim() || '#F97316',
         logo_url: document.getElementById('setLogoUrl').value.trim()
       };
       closeModal('settingsModal');
-      showLoading(true, 'กำลังบันทึกการตั้งค่า...');
+      showLoading(true, 'กำลังบันทึกธีมและการตั้งค่า...');
       google.script.run
         .withSuccessHandler(function(res) {
           teacherState.settings = res.settings;
@@ -2226,7 +2258,7 @@
           applyBranding(res.settings);
           updateSyncBadge('teacher');
           showLoading(false);
-          Swal.fire({ icon: 'success', title: 'อัปเดตการตั้งค่าแล้ว 🐱', timer: 1300, showConfirmButton: false });
+          Swal.fire({ icon: 'success', title: 'เปลี่ยนธีมเรียบร้อยแล้ว! ✨', timer: 1300, showConfirmButton: false });
         })
         .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
         .saveSettings(teacherPin, newSettings);
