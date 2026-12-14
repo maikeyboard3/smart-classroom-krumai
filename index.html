@@ -27,49 +27,149 @@
       color: #1F2937;
     }
 
-    .bg-theme { background-color: var(--theme-color); }
+    .bg-theme {
+      background: linear-gradient(135deg, var(--theme-grad-start, var(--theme-color)), var(--theme-grad-end, var(--theme-color)));
+    }
     .text-theme { color: var(--theme-color); }
     .border-theme { border-color: var(--theme-color); }
     .bg-theme-light { background-color: var(--theme-light); }
     .border-theme-soft { border-color: var(--theme-border); }
 
     .btn-theme {
-      background-color: var(--theme-color);
+      background: linear-gradient(135deg, var(--theme-grad-start, var(--theme-color)), var(--theme-grad-end, var(--theme-color)));
       color: #FFFFFF;
       transition: all 0.2s ease;
     }
-    .btn-theme:hover { filter: brightness(0.92); transform: translateY(-1px); }
+    .btn-theme:hover { filter: brightness(0.94); transform: translateY(-1px); box-shadow: 0 6px 16px var(--theme-border); }
 
     .nav-active {
-      background-color: var(--theme-color);
+      background: linear-gradient(135deg, var(--theme-grad-start, var(--theme-color)), var(--theme-grad-end, var(--theme-color)));
       color: #FFFFFF !important;
       box-shadow: 0 4px 12px var(--theme-border);
     }
 
     .cat-float { animation: catBob 3s ease-in-out infinite; }
     @keyframes catBob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(2deg); }
+    }
+
+    /* เลเยอร์เอฟเฟกต์ลอยละล่องประจำธีม */
+    #themeFxLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 35;
+    }
+    .fx-particle {
+      position: absolute;
+      user-select: none;
+      will-change: transform, opacity;
+    }
+
+    /* 1) หิมะตก (คริสต์มาส) */
+    @keyframes themeSnowFall {
+      0%   { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.9; }
+      50%  { transform: translate3d(22px, 48vh, 0) rotate(180deg); }
+      90%  { opacity: 0.85; }
+      100% { transform: translate3d(-18px, 108vh, 0) rotate(360deg); opacity: 0; }
+    }
+
+    /* 2) กลีบซากุระปลิวตามลม */
+    @keyframes themeSakuraDrift {
+      0%   { transform: translate3d(-5vw, -10vh, 0) rotate(0deg) scale(0.9); opacity: 0; }
+      12%  { opacity: 0.9; }
+      50%  { transform: translate3d(14vw, 48vh, 0) rotate(200deg) scale(1.05); }
+      90%  { opacity: 0.85; }
+      100% { transform: translate3d(28vw, 108vh, 0) rotate(400deg) scale(0.9); opacity: 0; }
+    }
+
+    /* 3) ฟองอากาศลอยขึ้น (ทะเล) */
+    @keyframes themeBubbleRise {
+      0%   { transform: translate3d(0, 106vh, 0) scale(0.6); opacity: 0; }
+      15%  { opacity: 0.75; }
+      50%  { transform: translate3d(-16px, 50vh, 0) scale(1); }
+      88%  { opacity: 0.65; }
+      100% { transform: translate3d(14px, -10vh, 0) scale(1.15); opacity: 0; }
+    }
+
+    /* 4) รอยเท้าแมว & วิ้งๆ ลอยขึ้น */
+    @keyframes themeFloatUp {
+      0%   { transform: translate3d(0, 105vh, 0) rotate(-10deg) scale(0.8); opacity: 0; }
+      15%  { opacity: 0.65; }
+      50%  { transform: translate3d(16px, 50vh, 0) rotate(10deg) scale(1); }
+      85%  { opacity: 0.55; }
+      100% { transform: translate3d(-12px, -10vh, 0) rotate(-8deg) scale(0.9); opacity: 0; }
+    }
+
+    /* ไฟประดับคริสต์มาสใต้ Header */
+    .xmas-lights-bar {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      height: 14px;
+      background: rgba(127, 29, 29, 0.25);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .xmas-bulb {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      animation: xmasTwinkle 1.4s infinite alternate;
+    }
+    @keyframes xmasTwinkle {
+      0%   { opacity: 0.35; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 8px currentColor; }
+    }
+
+    /* คลื่นทะเลพริ้วไหวใต้ Header */
+    .ocean-wave-bar {
+      height: 10px;
+      background: repeating-radial-gradient(circle at 12px 0, transparent 0, transparent 8px, rgba(255,255,255,0.35) 9px, rgba(255,255,255,0.35) 12px);
+      background-size: 24px 12px;
+      animation: oceanWaveSlide 3s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes oceanWaveSlide {
+      0%   { background-position-x: 0; }
+      100% { background-position-x: 48px; }
+    }
+
+    /* เอฟเฟกต์เด้งวิ้งเวลาคลิก */
+    .theme-click-pop {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      font-size: 16px;
+      animation: clickPopUp 0.75s ease-out forwards;
+    }
+    @keyframes clickPopUp {
+      0%   { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+      100% { transform: translate(-50%, -180%) scale(1.25); opacity: 0; }
     }
 
     .score-inline {
       width: 56px;
       padding: 4px;
       border-radius: 8px;
-      border: 1.5px solid #FDBA74;
+      border: 1.5px solid var(--theme-border);
       text-align: center;
       font-weight: 600;
       font-size: 13px;
-      background: #FFFBF5;
+      background: #FFFFFF;
     }
     .score-inline:focus {
       outline: none;
       border-color: var(--theme-color);
-      background: #FFFFFF;
+      box-shadow: 0 0 0 3px var(--theme-light);
     }
 
     @media print {
       body * { visibility: hidden !important; }
+      #themeFxLayer, .xmas-lights-bar, .ocean-wave-bar, .theme-click-pop { display: none !important; }
       .print-target, .print-target * { visibility: visible !important; }
       .print-target {
         position: fixed !important;
@@ -83,6 +183,7 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <div id="themeFxLayer" aria-hidden="true"></div>
 
   <!-- Loading Overlay -->
   <div id="loadingOverlay" class="fixed inset-0 bg-white/85 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-4">
@@ -260,10 +361,10 @@
 
           <div id="stuScoreBars" class="space-y-3.5"></div>
 
-          <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 flex items-center gap-3">
-            <div class="text-3xl">🐱</div>
+          <div id="stuMascotBox" class="bg-theme-light border border-theme-soft rounded-2xl p-4 flex items-center gap-3">
+            <div id="stuMascotEmoji" class="text-3xl cat-float">🐱</div>
             <div>
-              <p class="text-xs font-semibold text-orange-700">กำลังใจจากแมวส้มประจำห้องเรียน</p>
+              <p id="stuMascotTitle" class="text-xs font-semibold text-theme">กำลังใจจากแมวส้มประจำห้องเรียน</p>
               <p id="stuCatMessage" class="text-xs sm:text-sm text-gray-700 mt-0.5">-</p>
             </div>
           </div>
@@ -767,8 +868,8 @@
           </div>
         </div>
         <div id="repBars" class="space-y-3"></div>
-        <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3 flex items-center gap-3">
-          <div class="text-2xl">🐱</div>
+        <div class="bg-theme-light border border-theme-soft rounded-2xl p-3 flex items-center gap-3">
+          <div id="repMascotEmoji" class="text-2xl">🐱</div>
           <p id="repCatNote" class="text-xs text-gray-700">-</p>
         </div>
         <div class="flex items-center justify-between pt-2 border-t text-xs text-gray-500">
@@ -1002,10 +1103,16 @@
     const THEME_PRESETS = {
       cat: {
         name: 'แมวส้มจอมซน',
+        mascotTitle: 'กำลังใจจากแมวส้มประจำห้องเรียน',
         color: '#F97316',
+        gradStart: '#FB923C',
+        gradEnd: '#EA580C',
         bg: '#FFF7ED',
         emoji: '🐱',
-        notePrefix: 'เมี้ยว~',
+        notePrefix: 'เมี้ยว~ ',
+        fxMode: 'float',
+        particles: ['🐾', '🧡', '✨', '🐟'],
+        clickEmojis: ['🐾', '🧡', '✨'],
         svg: `
           <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <polygon points="18,45 12,12 42,26" fill="#FB923C" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/>
@@ -1025,10 +1132,16 @@
       },
       christmas: {
         name: 'คริสต์มาสซานต้า',
+        mascotTitle: 'กำลังใจจากซานต้าแมวส้มประจำห้องเรียน',
         color: '#DC2626',
+        gradStart: '#EF4444',
+        gradEnd: '#991B1B',
         bg: '#FEF2F2',
         emoji: '🎅',
-        notePrefix: 'โฮ่ โฮ่ โฮ่~ 🎄',
+        notePrefix: 'โฮ่ โฮ่ โฮ่~ 🎄 ',
+        fxMode: 'snow',
+        particles: ['❄️', '❅', '✨', '🎄', '🎁'],
+        clickEmojis: ['❄️', '🎄', '✨', '⭐'],
         svg: `
           <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <polygon points="18,48 13,22 38,34" fill="#FB923C" stroke="#9A3412" stroke-width="2.5"/>
@@ -1041,7 +1154,6 @@
             <ellipse cx="73" cy="66" rx="5" ry="2.8" fill="#FDA4AF"/>
             <polygon points="46,65 54,65 50,69" fill="#DC2626"/>
             <path d="M50 69 Q46 74 42 71 M50 69 Q54 74 58 71" fill="none" stroke="#9A3412" stroke-width="2.3" stroke-linecap="round"/>
-            <!-- หมวกซานต้า -->
             <path d="M22 40 Q48 8 78 38 L85 24 Q65 4 32 22 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2.5" stroke-linejoin="round"/>
             <rect x="20" y="34" width="60" height="11" rx="5.5" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
             <circle cx="86" cy="24" r="6.5" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
@@ -1050,10 +1162,16 @@
       },
       sakura: {
         name: 'ซากุระบันนี่',
+        mascotTitle: 'กำลังใจจากซากุระบันนี่ประจำห้องเรียน',
         color: '#EC4899',
+        gradStart: '#F472B6',
+        gradEnd: '#DB2777',
         bg: '#FDF2F8',
         emoji: '🐰',
-        notePrefix: 'ปุยปุย~ 🌸',
+        notePrefix: 'ปุยปุย~ 🌸 ',
+        fxMode: 'sakura',
+        particles: ['🌸', '💮', '🩷', '✨'],
+        clickEmojis: ['🌸', '🩷', '✨'],
         svg: `
           <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <ellipse cx="34" cy="26" rx="9" ry="22" transform="rotate(-10 34 26)" fill="#FFF1F2" stroke="#DB2777" stroke-width="2.8"/>
@@ -1067,23 +1185,25 @@
             <ellipse cx="73" cy="66" rx="6" ry="3.2" fill="#F472B6" opacity="0.65"/>
             <polygon points="47,64 53,64 50,67" fill="#EC4899"/>
             <path d="M50 67 Q46 72 43 69 M50 67 Q54 72 57 69" fill="none" stroke="#BE185D" stroke-width="2.3" stroke-linecap="round"/>
-            <!-- ดอกซากุระติดหู -->
             <circle cx="71" cy="39" r="7" fill="#F472B6"/><circle cx="71" cy="39" r="2.5" fill="#FEF08A"/>
           </svg>`
       },
       ocean: {
         name: 'วาฬน้อยทะเลใส',
+        mascotTitle: 'กำลังใจจากวาฬน้อยประจำห้องเรียน',
         color: '#0284C7',
+        gradStart: '#38BDF8',
+        gradEnd: '#0369A1',
         bg: '#F0F9FF',
         emoji: '🐳',
-        notePrefix: 'บุ๋งบุ๋ง~ 🐳',
+        notePrefix: 'บุ๋งบุ๋ง~ 🐳 ',
+        fxMode: 'bubbles',
+        particles: ['🫧', '🫧', '🐟', '✨', '🐚'],
+        clickEmojis: ['🫧', '💦', '🐳', '✨'],
         svg: `
           <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <!-- น้ำพุบนหัว -->
             <path d="M50 26 Q42 12 34 18 M50 26 Q58 12 66 18 M50 26 L50 11" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
-            <!-- หางวาฬ -->
             <path d="M80 62 Q94 48 92 60 Q95 72 80 68 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2.5" stroke-linejoin="round"/>
-            <!-- ลำตัว -->
             <ellipse cx="48" cy="58" rx="35" ry="27" fill="#38BDF8" stroke="#0369A1" stroke-width="2.8"/>
             <path d="M16 64 Q48 82 80 64 Q72 84 48 84 Q24 84 16 64 Z" fill="#E0F2FE"/>
             <circle cx="34" cy="54" r="4.8" fill="#1F2937"/><circle cx="58" cy="54" r="4.8" fill="#1F2937"/>
@@ -1097,11 +1217,84 @@
 
     const ORANGE_CAT_SVG = THEME_PRESETS.cat.svg;
     let activeThemePreset = 'cat';
+    let renderedFxKey = '';
 
     function fallbackCatLogo(img) {
       const preset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
       if (img && img.parentElement) img.parentElement.innerHTML = preset.svg;
     }
+
+    function renderThemeEffects(presetKey) {
+      if (renderedFxKey === presetKey) return;
+      renderedFxKey = presetKey;
+      const preset = THEME_PRESETS[presetKey] || THEME_PRESETS.cat;
+
+      // 1) สร้างอนุภาคลอยละล่อง (หิมะ / ซากุระ / ฟองน้ำ / รอยเท้าแมว)
+      const layer = document.getElementById('themeFxLayer');
+      if (layer) {
+        const animMap = {
+          snow: 'themeSnowFall',
+          sakura: 'themeSakuraDrift',
+          bubbles: 'themeBubbleRise',
+          float: 'themeFloatUp'
+        };
+        const animName = animMap[preset.fxMode] || 'themeFloatUp';
+        let html = '';
+        for (let i = 0; i < 18; i++) {
+          const icon = preset.particles[i % preset.particles.length];
+          const left = ((i * 19 + 7) % 96) + 1;
+          const duration = 9 + (i % 7) * 1.6;
+          const delay = -(i * 1.1);
+          const size = 14 + (i % 4) * 4;
+          html += `<span class="fx-particle" style="left:${left}%;font-size:${size}px;animation:${animName} ${duration}s linear ${delay}s infinite;">${icon}</span>`;
+        }
+        layer.innerHTML = html;
+      }
+
+      // 2) ลบแถบตกแต่ง Header เดิมก่อนสร้างใหม่ตามธีม
+      document.querySelectorAll('.theme-header-deco').forEach(el => el.remove());
+
+      const headers = [
+        document.querySelector('#loginView .bg-theme'),
+        document.querySelector('#studentView header'),
+        document.querySelector('#teacherView header')
+      ].filter(Boolean);
+
+      if (presetKey === 'christmas') {
+        const bulbColors = ['#FCA5A5', '#86EFAC', '#FDE047', '#93C5FD', '#F9A8D4'];
+        headers.forEach(h => {
+          const bar = document.createElement('div');
+          bar.className = 'xmas-lights-bar theme-header-deco';
+          let bulbs = '';
+          for (let i = 0; i < 18; i++) {
+            const c = bulbColors[i % bulbColors.length];
+            bulbs += `<span class="xmas-bulb" style="color:${c};background:${c};animation-delay:${(i % 5) * 0.25}s;"></span>`;
+          }
+          bar.innerHTML = bulbs;
+          h.appendChild(bar);
+        });
+      } else if (presetKey === 'ocean') {
+        headers.forEach(h => {
+          const wave = document.createElement('div');
+          wave.className = 'ocean-wave-bar theme-header-deco';
+          h.appendChild(wave);
+        });
+      }
+    }
+
+    // เอฟเฟกต์เด้งวิ้งเมื่อคลิกหน้าจอ
+    document.addEventListener('click', function(e) {
+      if (e.target.closest('input, select, textarea')) return;
+      const preset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
+      const icons = preset.clickEmojis || ['✨'];
+      const pop = document.createElement('span');
+      pop.className = 'theme-click-pop';
+      pop.textContent = icons[Math.floor(Math.random() * icons.length)];
+      pop.style.left = e.clientX + 'px';
+      pop.style.top = e.clientY + 'px';
+      document.body.appendChild(pop);
+      setTimeout(() => pop.remove(), 750);
+    });
 
     function applyBranding(s) {
       s = s || {};
@@ -1109,8 +1302,11 @@
       activeThemePreset = presetKey;
       const preset = THEME_PRESETS[presetKey];
 
+      const isDefaultPresetColor = Object.values(THEME_PRESETS).some(p => p.color.toUpperCase() === String(s.theme_color || '').toUpperCase());
       const color = /^#[0-9A-Fa-f]{6}$/.test(s.theme_color) ? s.theme_color : preset.color;
       document.documentElement.style.setProperty('--theme-color', color);
+      document.documentElement.style.setProperty('--theme-grad-start', isDefaultPresetColor ? preset.gradStart : color);
+      document.documentElement.style.setProperty('--theme-grad-end', isDefaultPresetColor ? preset.gradEnd : color);
       document.documentElement.style.setProperty('--theme-soft', hexToRgba(color, 0.07));
       document.documentElement.style.setProperty('--theme-light', hexToRgba(color, 0.14));
       document.documentElement.style.setProperty('--theme-border', hexToRgba(color, 0.28));
@@ -1131,8 +1327,15 @@
       document.querySelectorAll('.devNameLabel').forEach(el => el.textContent = dev);
       document.querySelectorAll('.sysNameLabel').forEach(el => el.textContent = sysName);
 
+      // อัปเดตไอคอนและหัวข้อมาสคอตตามธีม
       const stuEmojiEl = document.getElementById('stuProfileEmoji');
       if (stuEmojiEl) stuEmojiEl.textContent = preset.emoji;
+      const stuMascotEmoji = document.getElementById('stuMascotEmoji');
+      if (stuMascotEmoji) stuMascotEmoji.textContent = preset.emoji;
+      const stuMascotTitle = document.getElementById('stuMascotTitle');
+      if (stuMascotTitle) stuMascotTitle.textContent = preset.mascotTitle;
+      const repMascotEmoji = document.getElementById('repMascotEmoji');
+      if (repMascotEmoji) repMascotEmoji.textContent = preset.emoji;
 
       const logoHtml = s.logo_url
         ? '<img src="' + escapeHtml(s.logo_url) + '" alt="Logo" class="w-full h-full object-contain rounded-xl" onerror="fallbackCatLogo(this)">'
@@ -1140,6 +1343,8 @@
       ['loginLogo', 'stuHeaderLogo', 'teaHeaderLogo', 'reportLogo', 'loadingCat'].forEach(id => {
         const el = document.getElementById(id); if (el) el.innerHTML = logoHtml;
       });
+
+      renderThemeEffects(presetKey);
     }
 
     // ---------- Portal Init & Student Login / Create Password ----------
@@ -1436,7 +1641,8 @@
       document.getElementById('stuScoreWeights').textContent = 'สัดส่วนเต็ม 100: ก่อนกลาง ' + course.maxPre + ' • หลังกลาง ' + course.maxPost + ' • จิตพิสัย ' + course.maxAff + ' • กลางภาค ' + course.maxMid + ' • ปลายภาค ' + course.maxFin;
       document.getElementById('stuGradeVal').textContent = rec.grade;
       document.getElementById('stuTotalVal').textContent = rec.total + ' / 100 คะแนน';
-      document.getElementById('stuCatMessage').textContent = CAT_NOTES[rec.grade] || 'สู้ๆ นะเมี้ยว!';
+      const curPreset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
+   document.getElementById('stuCatMessage').textContent = curPreset.notePrefix + (CAT_NOTES[rec.grade] || 'สู้ๆ นะ!');
 
       const scoreItems = [
         { label: 'คะแนนเก็บก่อนกลางภาค', val: rec.pre, max: course.maxPre },
@@ -2292,7 +2498,8 @@
       document.getElementById('repId').textContent = s.id;
       document.getElementById('repGrade').textContent = s.grade;
       document.getElementById('repTotalText').textContent = s.total + ' / 100';
-      document.getElementById('repCatNote').textContent = CAT_NOTES[s.grade] || '';
+      const curPreset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
+   document.getElementById('repCatNote').textContent = curPreset.notePrefix + (CAT_NOTES[s.grade] || '');
       const items = [
         { l:'ก่อนกลางภาค', v:s.pre, m:c.maxPre }, { l:'หลังกลางภาค', v:s.post, m:c.maxPost },
         { l:'จิตพิสัย', v:s.aff, m:c.maxAff }, { l:'สอบกลางภาค', v:s.mid, m:c.maxMid }, { l:'สอบปลายภาค', v:s.fin, m:c.maxFin }
