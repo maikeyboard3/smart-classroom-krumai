@@ -7,6 +7,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://script.google.com">
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -1432,24 +1433,32 @@
               if (onFailure) onFailure(new Error('ยังไม่ได้ใส่ URL เว็บแอปของ Apps Script ในตัวแปร GAS_API_URL'));
               return;
             }
-            fetch(GAS_API_URL, {
-              method: 'POST',
-              cache: 'no-store',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: prop, args: args }),
-              redirect: 'follow'
-            })
-            .then(res => res.json())
-            .then(json => {
-              if (json && json.ok) {
-                if (onSuccess) onSuccess(json.data);
-              } else {
-                if (onFailure) onFailure(new Error((json && json.error) || 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้'));
-              }
-            })
-            .catch(err => {
-              if (onFailure) onFailure(err);
-            });
+           const controller = new AbortController();
+const timeoutId = setTimeout(() => controller.abort(), 25000);
+
+fetch(GAS_API_URL, {
+  method: 'POST',
+  cache: 'no-store',
+  signal: controller.signal,
+  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+  body: JSON.stringify({ action: prop, args: args }),
+  redirect: 'follow'
+})
+.then(res => res.json())
+.then(json => {
+  if (json && json.ok) {
+    if (onSuccess) onSuccess(json.data);
+  } else {
+    if (onFailure) onFailure(new Error((json && json.error) || 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้'));
+  }
+})
+.catch(err => {
+  const errObj = (err && err.name === 'AbortError')
+    ? new Error('การเชื่อมต่อล่าช้าเกินกำหนด (25 วินาที) กรุณาลองใหม่อีกครั้ง')
+    : err;
+  if (onFailure) onFailure(errObj);
+})
+.finally(() => clearTimeout(timeoutId));
           };
         }
       });
@@ -1563,6 +1572,32 @@
     let attDirty = false;
 
     let isSyncing = false;
+    let syncStartedAt = 0;
+let lastSyncVersion = '';
+const CACHE_MAX_AGE_MS = 1000 * 60 * 60 * 12; // เก็บแคชหน้าแรกไว้ 12 ชม.
+
+function readLocalCache(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.ts || (Date.now() - parsed.ts > CACHE_MAX_AGE_MS)) return null;
+    return parsed.data;
+  } catch (e) { return null; }
+}
+
+function writeLocalCache(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data: data }));
+  } catch (e) {}
+}
+
+function clearPortalLocalCache(tid) {
+  try {
+    localStorage.removeItem('sc_cache_teachers');
+    if (tid) localStorage.removeItem('sc_cache_portal_' + String(tid).toLowerCase());
+  } catch (e) {}
+}
     let syncIntervalId = null;
 
     const GRADES_ORDER = ['4', '3.5', '3', '2.5', '2', '1.5', '1', '0'];
@@ -2012,6 +2047,96 @@ function renderStudentAvatar() {
       renderThemeEffects(presetKey);
     }
 
+// 1) ฟังก์ชันนำข้อมูลห้องเรียนและรายชื่อนักเรียนมาแสดงบนหน้าล็อกอิน
+function applyPortalResponse(data) {
+  portalData = data || { settings: {}, rooms: [], courses: [], roster: [] };
+  selectedLoginStudent = null;
+
+  if (portalData.settings && typeof applyBranding === 'function') {
+    applyBranding(portalData.settings);
+  }
+
+  const roomSel = document.getElementById('loginStudentRoom');
+  const stuSel = document.getElementById('loginStudentSelect');
+  const subjBox = document.getElementById('loginRoomSubjectsBox');
+  const passExist = document.getElementById('studentPassExistingBox');
+  const passCreate = document.getElementById('studentPassCreateBox');
+
+  const rooms = portalData.rooms || [];
+  if (roomSel) {
+    if (!rooms.length) {
+      roomSel.innerHTML = '<option value="">-- ยังไม่มีห้องเรียนในระบบ --</option>';
+    } else {
+      roomSel.innerHTML = '<option value="">-- เลือกชั้นเรียน --</option>' +
+        rooms.map(r => '<option value="' + escapeHtml(r) + '">' + escapeHtml(r) + '</option>').join('');
+    }
+  }
+
+  if (stuSel) {
+    stuSel.innerHTML = '<option value="">-- กรุณาเลือกชั้นเรียนก่อน --</option>';
+    stuSel.disabled = true;
+  }
+  if (subjBox) subjBox.classList.add('hidden');
+  if (passExist) passExist.classList.add('hidden');
+  if (passCreate) passCreate.classList.add('hidden');
+}
+
+// 2) ฟังก์ชันเปิดหน้าเว็บแบบเร็ว (ดึงแคชโชว์ทันที + อัปเดตจากเซิร์ฟเวอร์รอบเดียว)
+function initAppFast(preferredTid, preferredSchool) {
+  const savedSchool = preferredSchool || localStorage.getItem('sc_last_school') || '';
+const savedTid = preferredTid || localStorage.getItem('sc_last_teacher_id') || '';
+
+  // อ่านแคชในเครื่อง ถ้าเคยเข้าเว็บแล้วให้แสดงทันทีไม่ต้องรอโหลด
+  const cachedTeachers = readLocalCache('sc_cache_teachers');
+  let usedInstantCache = false;
+
+  if (cachedTeachers && cachedTeachers.length > 0) {
+    teachersList = normalizeTeachersList(cachedTeachers);
+    const tid = renderSchoolAndTeacherDropdowns(savedSchool, savedTid);
+    const cachedPortal = tid ? readLocalCache('sc_cache_portal_' + tid.toLowerCase()) : null;
+    if (cachedPortal) {
+      applyPortalResponse(cachedPortal);
+      showLoading(false);
+      usedInstantCache = true;
+    }
+  }
+
+  if (!usedInstantCache) {
+    showLoading(true, 'เมี้ยว~ กำลังเชื่อมต่อห้องเรียนอัจฉริยะ...');
+  }
+
+  // เรียกเซิร์ฟเวอร์รอบเดียวได้ครบทั้งรายชื่อครูและข้อมูลห้องเรียน
+  google.script.run
+    .withSuccessHandler(function(bundle) {
+      showLoading(false);
+      if (!bundle || !bundle.teachers || !bundle.teachers.length) return;
+
+      writeLocalCache('sc_cache_teachers', bundle.teachers);
+      teachersList = normalizeTeachersList(bundle.teachers);
+
+      const portalTid = (bundle.portal && bundle.portal.teacherId) ? bundle.portal.teacherId : savedTid;
+      renderSchoolAndTeacherDropdowns(savedSchool, portalTid);
+
+      if (bundle.portal) {
+        writeLocalCache('sc_cache_portal_' + bundle.portal.teacherId.toLowerCase(), bundle.portal);
+        // ถ้านักเรียนยังไม่ได้กดเลือกชั้นเรียนค้างไว้ ให้อัปเดตหน้าจอเป็นข้อมูลล่าสุด
+        const currentRoomVal = document.getElementById('loginStudentRoom').value;
+        if (!usedInstantCache || !currentRoomVal) {
+          applyPortalResponse(bundle.portal);
+        } else {
+          portalData = bundle.portal;
+        }
+      }
+    })
+    .withFailureHandler(function(err) {
+      showLoading(false);
+      if (!usedInstantCache) {
+        Swal.fire('เชื่อมต่อไม่สำเร็จ', err.message || 'กรุณาลองรีเฟรชหน้าเว็บใหม่', 'error');
+      }
+    })
+    .getInitialPortalBundle(savedTid, savedSchool);
+}
+
     // ---------- Portal Init & Student Login / Create Password ----------
     async function initPortal(preferredTeacherId) {
    stopAutoSync();
@@ -2044,35 +2169,8 @@ function renderStudentAvatar() {
    const urlParamSchool = params.get('school') || '';
    const targetTid = preferredTeacherId || activeTeacherId || urlParamTeacher;
 
-   showLoading(true, 'กำลังเชื่อมต่อระบบห้องเรียนอัจฉริยะ...');
-   google.script.run
-     .withSuccessHandler(function(tRes) {
-       teachersList = normalizeTeachersList(tRes && tRes.teachers);
-       if (!teachersList.length) {
-         showLoading(false);
-         return;
-       }
-       const matchedByTid = targetTid ? teachersList.find(t => t.teacherId === targetTid) : null;
-       let initSchool = '';
-       let initTid = '';
-       if (matchedByTid) {
-         initSchool = matchedByTid.schoolName;
-         initTid = matchedByTid.teacherId;
-       } else if (urlParamSchool) {
-         const matchedBySchool = teachersList.find(t => t.schoolName === urlParamSchool);
-         initSchool = matchedBySchool ? matchedBySchool.schoolName : teachersList[0].schoolName;
-       } else {
-         initSchool = activeSchool || teachersList[0].schoolName;
-       }
-
-       const finalTid = renderSchoolAndTeacherDropdowns(initSchool, initTid);
-       if (finalTid) loadTeacherPortalData(finalTid);
-     })
-     .withFailureHandler(function(err) {
-       showLoading(false);
-       Swal.fire('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้', 'error');
-     })
-     .getPublicTeachers();
+   showView('loginView');
+initAppFast(targetTid, urlParamSchool);
    }
 
  function restoreSavedSession(saved) {
@@ -2087,6 +2185,7 @@ function renderStudentAvatar() {
            .withSuccessHandler(function(res) {
              teacherPin = saved.pin;
              teacherState = res;
+             if (res && res.version) lastSyncVersion = String(res.version);
              activeRole = 'teacher';
              dirtyMap = {};
              attDirty = false;
@@ -2147,24 +2246,35 @@ function renderStudentAvatar() {
     }
 
     function loadTeacherPortalData(tid) {
-      showLoading(true, 'กำลังเปิดห้องเรียนของคุณครู...');
-      google.script.run
-        .withSuccessHandler(function(info) {
-          portalData = info || { settings: {}, rooms: [], courses: [], roster: [] };
-          applyBranding(portalData.settings);
-          const sel = document.getElementById('loginStudentRoom');
-          sel.innerHTML = '<option value="">-- เลือกชั้นเรียน --</option>' +
-            (portalData.rooms || []).map(r => '<option value="' + escapeHtml(r) + '">ชั้น ' + escapeHtml(r) + '</option>').join('');
-          onLoginRoomChange();
-          showView('loginView');
-          showLoading(false);
-        })
-        .withFailureHandler(function(err) {
-          showLoading(false);
-          Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
-        })
-        .getPublicPortalInfo(tid);
-    }
+  if (!tid) return;
+  activeTeacherId = tid;
+  try {
+    localStorage.setItem('sc_last_teacher_id', tid);
+    if (activeSchool) localStorage.setItem('sc_last_school', activeSchool);
+  } catch (e) {}
+
+  const cacheKey = 'sc_cache_portal_' + tid.toLowerCase();
+  const cached = readLocalCache(cacheKey);
+  if (cached) {
+    applyPortalResponse(cached);
+  } else {
+    showLoading(true, 'กำลังโหลดข้อมูลห้องเรียน...');
+  }
+
+  google.script.run
+    .withSuccessHandler(function(data) {
+      showLoading(false);
+      if (data) {
+        writeLocalCache(cacheKey, data);
+        if (activeTeacherId === tid) applyPortalResponse(data);
+      }
+    })
+    .withFailureHandler(function(err) {
+      showLoading(false);
+      if (!cached) Swal.fire('ผิดพลาด', err.message, 'error');
+    })
+    .getPublicPortalInfo(tid);
+}
 
     function handleRegisterTeacher(e) {
       e.preventDefault();
@@ -2191,6 +2301,7 @@ function renderStudentAvatar() {
               '<div>👩‍🏫 <strong>ลิงก์ตรงของคุณครู:</strong><br><code class="break-all text-theme">' + escapeHtml(baseUrl + '?teacher=' + encodeURIComponent(res.teacherId)) + '</code></div>' +
               '</div>'
           });
+          clearPortalLocalCache();
           initPortal(res.teacherId);
         })
         .withFailureHandler(function(err) {
@@ -2215,10 +2326,10 @@ function renderStudentAvatar() {
       showLoading(true, 'กำลังสร้างห้องเรียนและรายวิชา...');
       google.script.run
         .withSuccessHandler(function(res) {
-          teacherState = res;
-          if (res.courses.length) selectedCourseId = res.courses[res.courses.length - 1].courseId;
-          populateCourseSelects();
-          renderTeacherAll();
+          if (res.courses && res.courses.length) {
+            selectedCourseId = res.courses[res.courses.length - 1].courseId;
+          }
+          applyTeacherDelta(res);
           showLoading(false);
           Swal.fire({ icon: 'success', title: 'เพิ่มห้องเรียนเรียบร้อย! 📚', timer: 1300, showConfirmButton: false });
         })
@@ -2258,16 +2369,10 @@ function confirmDeleteCourse(courseId) {
         if (!res.isConfirmed) return;
         showLoading(true, 'กำลังลบห้องเรียน ' + c.room + ' และข้อมูลที่เกี่ยวข้อง...');
         google.script.run
-          .withSuccessHandler(function(updatedState) {
-            teacherState = updatedState;
-            if (selectedCourseId === courseId) {
-              selectedCourseId = updatedState.courses.length > 0 ? updatedState.courses[0].courseId : '';
-            }
+         .withSuccessHandler(function(updatedState) {
             dirtyMap = {};
             attDirty = false;
-            populateCourseSelects();
-            renderTeacherAll();
-            updateSyncBadge('teacher');
+            applyTeacherDelta(updatedState);
             showLoading(false);
             Swal.fire({ icon: 'success', title: 'ลบห้องเรียนเรียบร้อยแล้ว', timer: 1400, showConfirmButton: false });
           })
@@ -2719,6 +2824,7 @@ function confirmDeleteCourse(courseId) {
         .withSuccessHandler(function(res) {
           teacherPin = pin;
           teacherState = res;
+          if (res && res.version) lastSyncVersion = String(res.version);
           activeRole = 'teacher';
           dirtyMap = {};
           attDirty = false;
@@ -2810,6 +2916,58 @@ function confirmDeleteCourse(courseId) {
       if (tab === 'attendance') renderAttendanceSection();
       if (tab === 'assignments') renderAssignmentsSection();
     }
+
+function applyTeacherDelta(res) {
+  if (!res || res.unchanged) return;
+  if (res.version) lastSyncVersion = String(res.version);
+  if (res.sheetUrl) teacherState.sheetUrl = res.sheetUrl;
+
+  if (res.settings) {
+    teacherState.settings = res.settings;
+    applyBranding(res.settings);
+    clearPortalLocalCache(activeTeacherId);
+  }
+
+  if (res.courses) {
+    teacherState.courses = res.courses;
+    clearPortalLocalCache(activeTeacherId);
+    if (selectedCourseId) {
+      const stillExists = teacherState.courses.some(c => c.courseId === selectedCourseId);
+      if (!stillExists) {
+        selectedCourseId = teacherState.courses.length ? teacherState.courses[0].courseId : '';
+      }
+    }
+    populateCourseSelects();
+    renderSidebar();
+    renderActiveHeader();
+    renderDashboard();
+    renderScoreTable();
+  }
+
+  if (res.students) {
+    teacherState.students = res.students;
+    clearPortalLocalCache(activeTeacherId);
+    renderSidebar();
+    renderDashboard();
+    renderScoreTable();
+    const pmModal = document.getElementById('passwordManagerModal');
+    if (pmModal && !pmModal.classList.contains('hidden')) {
+      renderPasswordManagerList();
+    }
+  }
+
+  if (res.attendance) {
+    teacherState.attendance = res.attendance;
+    if (activeTeacherTab === 'attendance') renderAttendanceSection();
+  }
+
+  if (res.assignments) {
+    teacherState.assignments = res.assignments;
+    renderAssignmentsSection();
+  }
+
+  updateSyncBadge('teacher');
+}
 
     function renderSidebar() {
       const counts = {};
@@ -2983,7 +3141,10 @@ function confirmDeleteCourse(courseId) {
       showLoading(true, 'กำลังบันทึกคะแนน ' + updates.length + ' คน...');
       google.script.run
         .withSuccessHandler(function(res) {
-          teacherState = res; dirtyMap = {}; renderTeacherAll(); updateSyncBadge('teacher'); showLoading(false);
+          dirtyMap = {};
+          updateDirtyUI();
+          applyTeacherDelta(res);
+          showLoading(false);
           Swal.fire({ icon: 'success', title: 'บันทึกคะแนนเรียบร้อย! 🐱', timer: 1300, showConfirmButton: false });
         })
         .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
@@ -3071,12 +3232,7 @@ function confirmDeleteCourse(courseId) {
         showLoading(true, 'กำลังอัปเดตรหัสผ่านนักเรียน...');
         google.script.run
           .withSuccessHandler(function(updatedState) {
-            teacherState = updatedState;
-            renderTeacherAll();
-            updateSyncBadge('teacher');
-            if (!document.getElementById('passwordManagerModal').classList.contains('hidden')) {
-              renderPasswordManagerList();
-            }
+            applyTeacherDelta(updatedState);
             showLoading(false);
             Swal.fire({ icon: 'success', title: newPass ? 'เปลี่ยนรหัสผ่านเรียบร้อย' : 'รีเซ็ตรหัสผ่านแล้ว', timer: 1300, showConfirmButton: false });
           })
@@ -3264,10 +3420,8 @@ function confirmDeleteCourse(courseId) {
       showLoading(true, 'กำลังบันทึกการเช็กชื่อวันที่ ' + dateStr + '...');
       google.script.run
         .withSuccessHandler(function(res) {
-          teacherState.attendance = res.attendance;
           attDirty = false;
-          renderAttendanceSection();
-          updateSyncBadge('teacher');
+          applyTeacherDelta(res);
           showLoading(false);
           Swal.fire({ icon: 'success', title: 'บันทึกการเช็กชื่อแล้ว 🐱', text: 'วันที่ ' + dateStr + ' (' + items.length + ' คน)', timer: 1500, showConfirmButton: false });
         })
@@ -3380,9 +3534,7 @@ function confirmDeleteCourse(courseId) {
       showLoading(true, 'กำลังบันทึกงานที่สั่ง...');
       google.script.run
         .withSuccessHandler(function(res) {
-          teacherState.assignments = res.assignments;
-          renderAssignmentsSection();
-          updateSyncBadge('teacher');
+          applyTeacherDelta(res);
           showLoading(false);
           Swal.fire({ icon: 'success', title: 'สั่งงานเรียบร้อย! นักเรียนเห็นได้ทันที 🐱', timer: 1500, showConfirmButton: false });
         })
@@ -3397,8 +3549,10 @@ function confirmDeleteCourse(courseId) {
           if (!r.isConfirmed) return;
           showLoading(true, 'กำลังลบงาน...');
           google.script.run
-            .withSuccessHandler(function(res) { teacherState.assignments = res.assignments; renderAssignmentsSection(); updateSyncBadge('teacher'); showLoading(false); })
-            .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
+            .withSuccessHandler(function(res) {
+              applyTeacherDelta(res);
+              showLoading(false);
+            })
             .deleteAssignment(activeTeacherId, teacherPin, tid);
         });
     }
@@ -3477,7 +3631,8 @@ function confirmDeleteCourse(courseId) {
       showLoading(true, 'กำลังบันทึกข้อมูลนักเรียน...');
       google.script.run
         .withSuccessHandler(function(res) {
-          teacherState = res; renderTeacherAll(); updateSyncBadge('teacher'); showLoading(false);
+          applyTeacherDelta(res);
+          showLoading(false);
           Swal.fire({ icon: 'success', title: 'บันทึกเรียบร้อย 🐱', timer: 1200, showConfirmButton: false });
         })
         .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
@@ -3493,8 +3648,10 @@ function confirmDeleteCourse(courseId) {
           if (!r.isConfirmed) return;
           showLoading(true, 'กำลังลบข้อมูล...');
           google.script.run
-            .withSuccessHandler(function(res) { teacherState = res; renderTeacherAll(); updateSyncBadge('teacher'); showLoading(false); })
-            .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
+            .withSuccessHandler(function(res) {
+              applyTeacherDelta(res);
+              showLoading(false);
+            })
             .deleteStudent(activeTeacherId, teacherPin, rid);
         });
     }
@@ -3582,9 +3739,8 @@ function confirmDeleteCourse(courseId) {
       closeModal('settingsModal');
       showLoading(true, 'กำลังบันทึกธีมและการตั้งค่า...');
       google.script.run
-        .withSuccessHandler(function(res) {
-          teacherState.settings = res.settings;
-          teacherPin = res.settings.teacher_pin || newPin;
+       .withSuccessHandler(function(res) {
+          teacherPin = (res.settings && res.settings.teacher_pin) || newPin;
           updateSavedSessionCreds({ pin: teacherPin });
           if (newSettings.developer_name) {
             const t = teachersList.find(x => x.teacherId === activeTeacherId);
@@ -3595,8 +3751,7 @@ function confirmDeleteCourse(courseId) {
               t.displayName = parsed.name;
             }
           }
-          applyBranding(res.settings);
-          updateSyncBadge('teacher');
+          applyTeacherDelta(res);
           showLoading(false);
           Swal.fire({ icon: 'success', title: 'เปลี่ยนธีมเรียบร้อยแล้ว! ✨', timer: 1300, showConfirmButton: false });
         })
@@ -3634,7 +3789,10 @@ function confirmDeleteCourse(courseId) {
         showLoading(true, 'กำลังนำเข้าข้อมูลจาก Google Sheets...');
         google.script.run
           .withSuccessHandler(function(res) {
-            teacherState = res; populateCourseSelects(); renderTeacherAll(); updateSyncBadge('teacher'); showLoading(false);
+            teacherState = res;
+            if (res && res.version) lastSyncVersion = String(res.version);
+            clearPortalLocalCache(activeTeacherId);
+            populateCourseSelects(); renderTeacherAll(); updateSyncBadge('teacher'); showLoading(false);
             Swal.fire({ icon: 'success', title: 'ซิงก์สำเร็จ! 🐱', text: 'นักเรียน ' + res.students.length + ' รายการ • เช็กชื่อ ' + res.attendance.length + ' รายการ', timer: 1800, showConfirmButton: false });
           })
           .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
