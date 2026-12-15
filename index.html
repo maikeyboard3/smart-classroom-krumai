@@ -492,11 +492,49 @@
         </div>
       </section>
 
-      <section id="stuPanelTasks" class="hidden space-y-3">
-        <div id="stuTaskList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <section id="stuPanelTasks" class="hidden space-y-4">
+        <!-- การ์ดสรุปสถานะงานของนักเรียน -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <button onclick="setStuTaskFilter('pending')" class="bg-white rounded-2xl p-3.5 border-2 border-red-200 hover:border-red-400 text-center transition shadow-sm">
+            <p class="text-[11px] font-semibold text-red-600">⚠️ ค้างส่ง</p>
+            <p id="stuTaskStatPending" class="text-2xl font-bold text-red-600 mt-0.5">0</p>
+          </button>
+          <button onclick="setStuTaskFilter('submitted')" class="bg-white rounded-2xl p-3.5 border-2 border-emerald-200 hover:border-emerald-400 text-center transition shadow-sm">
+            <p class="text-[11px] font-semibold text-emerald-600">✅ ส่งแล้ว</p>
+            <p id="stuTaskStatDone" class="text-2xl font-bold text-emerald-600 mt-0.5">0</p>
+          </button>
+          <button onclick="setStuTaskFilter('material')" class="bg-white rounded-2xl p-3.5 border-2 border-sky-200 hover:border-sky-400 text-center transition shadow-sm">
+            <p class="text-[11px] font-semibold text-sky-600">📚 สื่อการสอน</p>
+            <p id="stuTaskStatMedia" class="text-2xl font-bold text-sky-600 mt-0.5">0</p>
+          </button>
+        </div>
+
+        <!-- แถบตัวกรองสถานะ + แยกตาม วัน / สัปดาห์ / เดือน / ปี -->
+        <div class="bg-white rounded-2xl p-3.5 border border-theme-soft space-y-2.5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5" id="stuTaskFilterBtns">
+              <button onclick="setStuTaskFilter('all')" data-stuf="all" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 nav-active">📋 ทั้งหมด</button>
+              <button onclick="setStuTaskFilter('pending')" data-stuf="pending" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100">⚠️ ค้างส่ง</button>
+              <button onclick="setStuTaskFilter('submitted')" data-stuf="submitted" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100">✅ ส่งแล้ว</button>
+              <button onclick="setStuTaskFilter('material')" data-stuf="material" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100">📚 สื่อการสอน</button>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <select id="stuTaskPeriodMode" onchange="onTaskPeriodModeChange('stu')" class="px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs font-medium bg-white">
+                <option value="all">📅 แสดงทุกช่วงเวลา</option>
+                <option value="day">📆 แยกตามรายวัน</option>
+                <option value="week">🗓️ แยกตามรายสัปดาห์</option>
+                <option value="month">🗓️ แยกตามรายเดือน</option>
+                <option value="year">📅 แยกตามรายปี</option>
+              </select>
+              <select id="stuTaskPeriodValue" onchange="renderStudentTasksPanel()" class="hidden px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs font-medium bg-white"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="stuTaskList" class="space-y-4"></div>
         <div id="stuTaskEmpty" class="hidden bg-white rounded-3xl p-10 text-center text-gray-400 border border-theme-soft">
           <div class="text-4xl mb-2">🎉</div>
-          <p>ยังไม่มีงานที่สั่งในรายวิชานี้</p>
+          <p id="stuTaskEmptyText">ยังไม่มีงานที่สั่งในรายวิชานี้</p>
         </div>
       </section>
 
@@ -765,11 +803,38 @@
         </div>
 
         <!-- ===== TEACHER TAB 3: สั่งงาน / การบ้าน ===== -->
+        <!-- ===== TEACHER TAB 3: สั่งงาน / การบ้าน / สื่อการสอน ===== -->
         <div id="teaPanelAssignments" class="hidden space-y-4">
-          <div id="teaAssignmentGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          <section class="bg-white rounded-2xl p-4 border border-theme-soft shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="setTeaTaskTypeFilter('all')" data-teatf="all" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 nav-active">📋 ทั้งหมด</button>
+                <button onclick="setTeaTaskTypeFilter('assignment')" data-teatf="assignment" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100">📝 งานเก็บคะแนน</button>
+                <button onclick="setTeaTaskTypeFilter('material')" data-teatf="material" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100">📚 สื่อการสอน</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="teaTaskDateField" onchange="onTaskPeriodModeChange('tea')" class="px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs bg-white">
+                  <option value="createdAt">อ้างอิง: วันที่สั่งงาน</option>
+                  <option value="dueDate">อ้างอิง: กำหนดส่ง</option>
+                </select>
+                <select id="teaTaskPeriodMode" onchange="onTaskPeriodModeChange('tea')" class="px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs font-medium bg-white">
+                  <option value="all">📅 แสดงทั้งหมด</option>
+                  <option value="day">📆 แยกตามรายวัน</option>
+                  <option value="week">🗓️ แยกตามรายสัปดาห์</option>
+                  <option value="month">🗓️ แยกตามรายเดือน</option>
+                  <option value="year">📅 แยกตามรายปี</option>
+                </select>
+                <select id="teaTaskPeriodValue" onchange="renderAssignmentsSection()" class="hidden px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs font-medium bg-white"></select>
+                <button onclick="openAssignmentModal('', 'material')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm">📚 เพิ่มสื่อการสอน</button>
+                <button onclick="openAssignmentModal('', 'assignment')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm">📝 สั่งงานใหม่</button>
+              </div>
+            </div>
+          </section>
+
+          <div id="teaAssignmentGrid" class="space-y-5"></div>
           <div id="teaAssignmentEmpty" class="hidden bg-white rounded-3xl p-10 text-center text-gray-400 border border-theme-soft">
             <div class="text-4xl mb-2">📝</div>
-            <p>ยังไม่มีงานที่สั่งในห้อง/วิชานี้ กดปุ่ม "📝 สั่งงานใหม่" ด้านบนเพื่อเริ่มต้นได้เลย</p>
+            <p>ไม่พบงานหรือสื่อการสอนในช่วงเวลานี้ กดปุ่ม "📝 สั่งงานใหม่" หรือ "📚 เพิ่มสื่อการสอน" ได้เลย</p>
           </div>
         </div>
       </main>
@@ -993,29 +1058,40 @@
     </div>
   </div>
 
-  <!-- Modal 4: สั่งงาน / แก้ไขงาน -->
+  <!-- Modal 4: สั่งงาน / เพิ่มสื่อการสอน -->
   <div id="assignmentModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden">
       <div class="bg-theme text-white px-6 py-4 flex items-center justify-between">
         <h3 id="taskModalTitle" class="text-base font-bold">📝 สั่งงาน / การบ้านใหม่</h3>
         <button onclick="closeModal('assignmentModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
       </div>
-      <form id="assignmentForm" onsubmit="handleSaveAssignment(event)" class="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
+      <form id="assignmentForm" onsubmit="handleSaveAssignment(event)" class="p-5 space-y-3.5 max-h-[84vh] overflow-y-auto">
         <input type="hidden" id="tTaskId" value="">
-        <input type="hidden" id="tCreatedAt" value="">
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">สั่งให้ห้องเรียน / รายวิชา *</label>
-          <select id="tCourseId" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white"></select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">ห้องเรียน / รายวิชา *</label>
+            <select id="tCourseId" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">ประเภทโพสต์ *</label>
+            <select id="tTaskType" onchange="toggleTaskTypeFields()" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white font-medium">
+              <option value="assignment">📝 งานเก็บคะแนน / การบ้าน</option>
+              <option value="material">📚 สื่อการสอนอย่างเดียว (ไม่นับค้างส่ง)</option>
+            </select>
+          </div>
         </div>
+
         <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">หัวข้องาน *</label>
-          <input id="tTitle" type="text" required placeholder="เช่น ใบงานที่ 2 เรื่องเครื่องดนตรีไทย" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm">
+          <label class="block text-xs font-medium text-gray-600 mb-1">หัวข้องาน / ชื่อบทเรียน *</label>
+          <input id="tTitle" type="text" required placeholder="เช่น ใบงานที่ 2 เรื่องเครื่องดนตรีไทย หรือ คลิปสรุปหน่วยที่ 1" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm">
         </div>
+
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">รายละเอียด / คำชี้แจง</label>
-          <textarea id="tDesc" rows="3" placeholder="อธิบายวิธีทำและช่องทางการส่งงาน..." class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm"></textarea>
+          <textarea id="tDesc" rows="3" placeholder="อธิบายวิธีทำ เกณฑ์ให้คะแนน หรือคำแนะนำการดูสื่อ..." class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm"></textarea>
         </div>
-        <div class="grid grid-cols-3 gap-2.5">
+
+        <div id="tScoreFieldsBox" class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs text-gray-600 mb-1">หมวดคะแนน</label>
             <select id="tCategory" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-sm bg-white">
@@ -1027,18 +1103,19 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs text-gray-600 mb-1">คะแนนเต็ม</label>
-            <input id="tMaxScore" type="number" min="0" step="0.5" value="10" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm text-center">
-          </div>
-          <div>
-            <label class="block text-xs text-gray-600 mb-1">กำหนดส่ง</label>
-            <input id="tDueDate" type="date" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-sm">
+            <label class="block text-xs text-gray-600 mb-1">คะแนนเต็มของงานนี้</label>
+            <input id="tMaxScore" type="number" min="0" step="0.5" value="10" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm text-center font-bold">
           </div>
         </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div class="sm:col-span-2">
-            <label class="block text-xs text-gray-600 mb-1">ลิงก์ใบงาน / Google Form (ถ้ามี)</label>
-            <input id="tLink" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm">
+          <div>
+            <label class="block text-xs text-gray-600 mb-1">วันที่สั่งงาน / เผยแพร่</label>
+            <input id="tCreatedAt" type="date" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-sm">
+          </div>
+          <div id="tDueDateBox">
+            <label class="block text-xs text-gray-600 mb-1">กำหนดส่ง</label>
+            <input id="tDueDate" type="date" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-sm">
           </div>
           <div>
             <label class="block text-xs text-gray-600 mb-1">สถานะ</label>
@@ -1048,11 +1125,99 @@
             </select>
           </div>
         </div>
+
+        <!-- ส่วนแนบสื่อการสอนหลายรายการ -->
+        <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-sky-800">📎 แนบสื่อการสอน / คลิป / สไลด์ / ใบความรู้ / ใบงาน</label>
+            <button type="button" onclick="addMediaInputRow()" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold">➕ เพิ่มสื่อ</button>
+          </div>
+          <div id="mediaBuilderList" class="space-y-2"></div>
+          <p class="text-[11px] text-sky-700">รองรับลิงก์ YouTube (เปิดดูในเว็บได้ทันที), Google Drive, Canva, Google Slides, PDF หรือ Google Forms</p>
+        </div>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('assignmentModal')" class="px-4 py-2 rounded-xl border text-gray-600 text-sm">ยกเลิก</button>
-          <button type="submit" class="px-6 py-2 rounded-xl btn-theme text-sm font-semibold shadow">💾 บันทึกงาน</button>
+          <button type="submit" class="px-6 py-2 rounded-xl btn-theme text-sm font-semibold shadow">💾 บันทึกข้อมูล</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal 7: เช็กการส่งงานและให้คะแนนรายชิ้น -->
+  <div id="submissionCheckModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-theme text-white px-6 py-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="subModalTitle" class="text-base font-bold truncate">📋 เช็กการส่งงาน & ให้คะแนน</h3>
+          <p id="subModalMeta" class="text-xs text-white/90 truncate">-</p>
+        </div>
+        <button onclick="closeModal('submissionCheckModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="p-4 border-b border-gray-100 bg-orange-50/40 space-y-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div class="bg-white rounded-xl p-2 border border-gray-200"><p class="text-[11px] text-gray-500">ทั้งหมด</p><p id="subStatAll" class="text-lg font-bold text-gray-800">0</p></div>
+          <div class="bg-white rounded-xl p-2 border border-emerald-200"><p class="text-[11px] text-emerald-600">✅ ส่งแล้ว</p><p id="subStatDone" class="text-lg font-bold text-emerald-600">0</p></div>
+          <div class="bg-white rounded-xl p-2 border border-amber-200"><p class="text-[11px] text-amber-600">⏰ ส่งช้า/แก้ไข</p><p id="subStatLate" class="text-lg font-bold text-amber-600">0</p></div>
+          <div class="bg-white rounded-xl p-2 border border-red-200"><p class="text-[11px] text-red-600">⚠️ ยังไม่ส่ง</p><p id="subStatMissing" class="text-lg font-bold text-red-600">0</p></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="setSubModalFilter('all')" data-subf="all" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 nav-active">ทั้งหมด</button>
+            <button type="button" onclick="setSubModalFilter('missing')" data-subf="missing" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-50 text-red-700">⚠️ เฉพาะยังไม่ส่ง</button>
+            <button type="button" onclick="setSubModalFilter('submitted')" data-subf="submitted" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700">✅ ส่งแล้ว</button>
+            <input id="subModalSearch" oninput="renderSubmissionCheckRows()" type="text" placeholder="🔍 ค้นหาชื่อ/รหัส..." class="px-2.5 py-1 rounded-lg border border-gray-200 text-xs bg-white w-36 sm:w-44">
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="markAllSubmissions('ส่งแล้ว')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">✅ ส่งครบทุกคน</button>
+            <button type="button" onclick="giveFullScoreToSubmitted()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">⭐ ให้เต็มทุกคนที่ส่ง</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto">
+        <table class="w-full text-xs sm:text-sm">
+          <thead class="bg-gray-50 text-gray-600 sticky top-0 z-10 border-b">
+            <tr>
+              <th class="px-3 py-2.5 text-center w-12">เลขที่</th>
+              <th class="px-3 py-2.5 text-left">ชื่อ-นามสกุล</th>
+              <th class="px-3 py-2.5 text-center">สถานะการส่ง</th>
+              <th class="px-3 py-2.5 text-center w-28">คะแนน (<span id="subModalMaxLbl">10</span>)</th>
+              <th class="px-3 py-2.5 text-left">หมายเหตุถึงนักเรียน</th>
+            </tr>
+          </thead>
+          <tbody id="subModalTableBody" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
+
+      <div class="p-4 border-t border-gray-100 bg-gray-50 flex flex-wrap items-center justify-between gap-3">
+        <label class="flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
+          <input id="subSyncToGradebook" type="checkbox" checked class="w-4 h-4 rounded accent-orange-500">
+          <span>🔄 รวมคะแนนงานในหมวด <strong id="subSyncCategoryLabel" class="text-theme">-</strong> ลงตารางคะแนนเก็บอัตโนมัติ</span>
+        </label>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('submissionCheckModal')" class="px-4 py-2 rounded-xl border bg-white text-gray-600 text-xs sm:text-sm">ปิด</button>
+          <button type="button" onclick="handleSaveSubmissions()" class="px-5 py-2 rounded-xl btn-theme text-xs sm:text-sm font-semibold shadow">💾 บันทึกการตรวจงาน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 8: พรีวิวสื่อการสอน (YouTube / Google Drive / สไลด์) -->
+  <div id="mediaPreviewModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden">
+      <div class="bg-gray-900 text-white px-5 py-3.5 flex items-center justify-between gap-3">
+        <h3 id="mediaPreviewTitle" class="text-sm sm:text-base font-bold truncate">🎬 สื่อการสอน</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="mediaPreviewExternal" href="#" target="_blank" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium">🔗 เปิดแท็บใหม่</a>
+          <button onclick="closeMediaPreview()" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+        </div>
+      </div>
+      <div class="bg-black aspect-video w-full">
+        <iframe id="mediaPreviewIframe" class="w-full h-full border-0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
     </div>
   </div>
 
@@ -1569,10 +1734,15 @@ fetch(GAS_API_URL, {
 
     let studentState = null;
     let studentSessionPass = '';
+    let stuTaskFilter = 'all';       // all | pending | submitted | material
+    let teaTaskTypeFilter = 'all';   // all | assignment | material
+    let activeSubTaskId = '';
+    let activeSubDraft = [];         // [{ studentId, no, studentName, status, score, note }]
+    let subModalFilter = 'all';      // all | missing | submitted
     let studentActiveCourseId = '';
 
     let teacherPin = '';
-    let teacherState = { settings: {}, courses: [], students: [], attendance: [], assignments: [] };
+    let teacherState = { settings: {}, courses: [], students: [], attendance: [], assignments: [], submissions: [] };
     let selectedCourseId = '';
     let activeTeacherTab = 'scores';
     let quickEditMode = false;
@@ -1648,12 +1818,12 @@ function clearPortalLocalCache(tid) {
     }
 
     function isAnyModalOpen() {
-   const modals = ['studentModal', 'passwordManagerModal', 'studentSettingsModal', 'displaySettingsModal', 'studentAvatarModal', 'assignmentModal', 'reportModal', 'settingsModal', 'addCourseModal', 'excelSyncGuideModal', 'registerTeacherModal'];
-   return modals.some(id => {
-     const el = document.getElementById(id);
-     return el && !el.classList.contains('hidden');
-   });
- }
+  const modals = ['studentModal', 'passwordManagerModal', 'studentSettingsModal', 'displaySettingsModal', 'studentAvatarModal', 'assignmentModal', 'submissionCheckModal', 'mediaPreviewModal', 'reportModal', 'settingsModal', 'addCourseModal', 'excelSyncGuideModal', 'registerTeacherModal'];
+  return modals.some(id => {
+    const el = document.getElementById(id);
+    return el && !el.classList.contains('hidden');
+  });
+}
 
     function updateSyncBadge(role, customText) {
       const el = document.getElementById(role === 'teacher' ? 'teaSyncStatus' : 'stuSyncStatus');
@@ -2679,6 +2849,8 @@ function confirmDeleteCourse(courseId) {
           const minSide = Math.min(img.width, img.height);
           const sx = (img.width - minSide) / 2;
           const sy = (img.height - minSide) / 2;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, size, size);
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
           draftStudentAvatar = canvas.toDataURL('image/jpeg', 0.8);
           updateAvatarPreviewBox();
@@ -2736,11 +2908,15 @@ function confirmDeleteCourse(courseId) {
       document.getElementById('stuCourseCardsGrid').innerHTML = (studentState.courses || []).map(c => {
         const active = c.courseId === studentActiveCourseId;
         const r = (studentState.records || []).find(item => item.courseId === c.courseId) || { total: 0, grade: '0' };
+        const pendingCnt = countStudentPendingTasks(c.courseId);
         return `
           <button onclick="selectStudentCourse('${c.courseId}')" class="text-left p-3.5 rounded-2xl border-2 transition flex items-center justify-between gap-3 ${active ? 'border-theme bg-theme-light shadow-sm' : 'border-gray-100 bg-gray-50/70 hover:bg-orange-50/60'}">
             <div class="min-w-0">
-              <span class="text-[11px] font-semibold ${active ? 'text-theme' : 'text-gray-500'}">ชั้น ${escapeHtml(c.room)}</span>
-              <div class="text-sm font-bold text-gray-800 truncate">📘 วิชา${escapeHtml(c.subject)}</div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-semibold ${active ? 'text-theme' : 'text-gray-500'}">ชั้น ${escapeHtml(c.room)}</span>
+                ${pendingCnt > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-600">⚠️ ค้าง ${pendingCnt} งาน</span>` : `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">✓ ครบแล้ว</span>`}
+              </div>
+              <div class="text-sm font-bold text-gray-800 truncate mt-0.5">📘 วิชา${escapeHtml(c.subject)}</div>
             </div>
             <div class="text-right shrink-0">
               <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${getGradeStyle(r.grade)}">เกรด ${r.grade}</span>
@@ -2779,29 +2955,7 @@ function confirmDeleteCourse(courseId) {
           '<div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden"><div class="bg-theme h-3 rounded-full transition-all duration-300" style="width:' + pct + '%"></div></div></div>';
       }).join('');
 
-      const myTasks = (studentState.assignments || []).filter(t => t.courseId === studentActiveCourseId);
-      document.getElementById('stuTaskBadge').textContent = myTasks.length;
-      const taskBox = document.getElementById('stuTaskList');
-      document.getElementById('stuTaskEmpty').classList.toggle('hidden', myTasks.length > 0);
-      taskBox.innerHTML = myTasks.map(t => {
-        const isOpen = t.status === 'เปิดรับงาน';
-        return `
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-theme-soft flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isOpen ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}">${escapeHtml(t.status)}</span>
-                <span class="text-xs font-semibold text-theme">${escapeHtml(t.category)} (${t.maxScore} คะแนน)</span>
-              </div>
-              <h4 class="font-bold text-gray-800">${escapeHtml(t.title)}</h4>
-              <p class="text-[11px] text-gray-400">วิชา${escapeHtml(t.subject)} • ชั้น ${escapeHtml(t.room)}</p>
-              <p class="text-xs text-gray-600 mt-1.5 whitespace-pre-line">${escapeHtml(t.description || 'ไม่มีรายละเอียดเพิ่มเติม')}</p>
-            </div>
-            <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs">
-              <span class="text-gray-500">📅 กำหนดส่ง: <strong class="text-gray-700">${escapeHtml(t.dueDate || 'ตามที่ครูนัดหมาย')}</strong></span>
-              ${t.link ? '<a href="' + escapeHtml(t.link) + '" target="_blank" class="px-3 py-1 rounded-lg btn-theme font-medium">🔗 เปิดใบงาน</a>' : ''}
-            </div>
-          </div>`;
-      }).join('');
+      renderStudentTasksSection();
 
       const myAtt = (studentState.attendance || []).filter(a => a.courseId === studentActiveCourseId);
       const cM = myAtt.filter(a => a.status === 'ม').length;
@@ -2824,6 +2978,240 @@ function confirmDeleteCourse(courseId) {
           <td class="px-4 py-2.5 text-center">${renderAttStatusBadge(a.status)}</td>
           <td class="px-4 py-2.5 text-xs text-gray-500">${escapeHtml(a.note || '-')}</td>
         </tr>`).join('');
+    }
+
+// ---------- Helper จัดการวันที่และช่วงเวลา (วัน / สัปดาห์ / เดือน / ปี) ----------
+    function parseTaskDateObj(str) {
+      const s = String(str || '').trim();
+      if (!s) return null;
+      const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (iso) {
+        let y = parseInt(iso[1], 10);
+        if (y > 2400) y -= 543;
+        return new Date(y, parseInt(iso[2], 10) - 1, parseInt(iso[3], 10));
+      }
+      const th = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+      if (th) {
+        let y = parseInt(th[3], 10);
+        if (y < 100) y += 2500;
+        if (y > 2400) y -= 543;
+        return new Date(y, parseInt(th[2], 10) - 1, parseInt(th[1], 10));
+      }
+      return null;
+    }
+
+    function getTaskPeriodKey(dateStr, mode) {
+      const d = parseTaskDateObj(dateStr);
+      if (!d || isNaN(d.getTime())) return '';
+      const thaiMonths = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yy = d.getFullYear() + 543;
+      if (mode === 'day') return `${yy}-${mm}-${dd}|${d.getDate()} ${thaiMonths[d.getMonth()]} ${yy}`;
+      if (mode === 'month') return `${yy}-${mm}|เดือน${thaiMonths[d.getMonth()]} ${yy}`;
+      if (mode === 'year') return `${yy}|ปี พ.ศ. ${yy}`;
+      if (mode === 'week') {
+        const start = new Date(d);
+        start.setDate(d.getDate() - d.getDay());
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        const sKey = `${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,'0')}-${String(start.getDate()).padStart(2,'0')}`;
+        return `${sKey}|สัปดาห์ ${start.getDate()} ${thaiMonths[start.getMonth()]} - ${end.getDate()} ${thaiMonths[end.getMonth()]} ${yy}`;
+      }
+      return '';
+    }
+
+    function populatePeriodDropdown(role, tasks, dateField) {
+      const modeEl = document.getElementById(role + 'TaskPeriodMode');
+      const valEl = document.getElementById(role + 'TaskPeriodValue');
+      if (!modeEl || !valEl) return;
+      const mode = modeEl.value;
+      if (mode === 'all') {
+        valEl.classList.add('hidden');
+        valEl.innerHTML = '';
+        return;
+      }
+      const map = new Map();
+      tasks.forEach(t => {
+        const raw = dateField === 'dueDate' ? (t.dueDate || t.createdAt) : (t.createdAt || t.dueDate);
+        const key = getTaskPeriodKey(raw, mode);
+        if (key) {
+          const [code, label] = key.split('|');
+          map.set(code, label);
+        }
+      });
+      const prev = valEl.value;
+      const entries = Array.from(map.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+      valEl.innerHTML = '<option value="">-- เลือกช่วงเวลาทั้งหมด --</option>' +
+        entries.map(([code, label]) => `<option value="${escapeHtml(code)}">${escapeHtml(label)}</option>`).join('');
+      if (prev && map.has(prev)) valEl.value = prev;
+      valEl.classList.remove('hidden');
+    }
+
+    function onTaskPeriodModeChange(role) {
+      if (role === 'stu') {
+        const tasks = (studentState?.assignments || []).filter(t => t.courseId === studentActiveCourseId);
+        populatePeriodDropdown('stu', tasks, 'createdAt');
+        renderStudentTasksPanel();
+      } else {
+        const tasks = (teacherState?.assignments || []).filter(t => !selectedCourseId || t.courseId === selectedCourseId);
+        const df = document.getElementById('teaTaskDateField')?.value || 'createdAt';
+        populatePeriodDropdown('tea', tasks, df);
+        renderAssignmentsSection();
+      }
+    }
+
+    // ---------- พรีวิวสื่อการสอน (YouTube / Google Drive / ลิงก์) ----------
+    function toEmbedMediaUrl(url) {
+      const u = String(url || '').trim();
+      const yt = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+      if (yt) return 'https://www.youtube.com/embed/' + yt[1];
+      const gd = u.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (gd) return 'https://drive.google.com/file/d/' + gd[1] + '/preview';
+      return '';
+    }
+
+    function openMediaPreview(url, title) {
+      const embedUrl = toEmbedMediaUrl(url);
+      if (!embedUrl) {
+        window.open(url, '_blank', 'noopener');
+        return;
+      }
+      document.getElementById('mediaPreviewTitle').textContent = '🎬 ' + (title || 'สื่อการสอน');
+      document.getElementById('mediaPreviewExternal').href = url;
+      document.getElementById('mediaPreviewIframe').src = embedUrl;
+      openModal('mediaPreviewModal');
+    }
+
+    function closeMediaPreview() {
+      document.getElementById('mediaPreviewIframe').src = '';
+      closeModal('mediaPreviewModal');
+    }
+
+    // ---------- ฝั่งนักเรียน: งานที่ครูสั่ง & สื่อการสอน ----------
+    function countStudentPendingTasks(courseId) {
+      if (!studentState) return 0;
+      const tasks = (studentState.assignments || []).filter(t => t.courseId === courseId && (t.taskType || 'assignment') !== 'material');
+      const subMap = {};
+      (studentState.submissions || []).forEach(s => {
+        if (s.courseId === courseId) subMap[s.taskId] = s;
+      });
+      return tasks.filter(t => {
+        const st = subMap[t.taskId]?.status || 'ยังไม่ส่ง';
+        return st === 'ยังไม่ส่ง';
+      }).length;
+    }
+
+    function setStuTaskFilter(filter) {
+      stuTaskFilter = filter || 'all';
+      document.querySelectorAll('#stuTaskFilterBtns button').forEach(btn => {
+        const active = btn.dataset.stuf === stuTaskFilter;
+        btn.classList.toggle('nav-active', active);
+      });
+      renderStudentTasksPanel();
+    }
+
+    function renderStudentTasksSection() {
+      const myTasks = (studentState.assignments || []).filter(t => t.courseId === studentActiveCourseId);
+      populatePeriodDropdown('stu', myTasks, 'createdAt');
+      renderStudentTasksPanel();
+    }
+
+    function renderStudentTasksPanel() {
+      const myTasks = (studentState.assignments || []).filter(t => t.courseId === studentActiveCourseId);
+      const subMap = {};
+      (studentState.submissions || []).forEach(s => {
+        if (s.courseId === studentActiveCourseId) subMap[s.taskId] = s;
+      });
+
+      const assignTasks = myTasks.filter(t => (t.taskType || 'assignment') !== 'material');
+      const matTasks = myTasks.filter(t => t.taskType === 'material');
+      const pendingCount = assignTasks.filter(t => (subMap[t.taskId]?.status || 'ยังไม่ส่ง') === 'ยังไม่ส่ง').length;
+      const doneCount = assignTasks.length - pendingCount;
+
+      if (document.getElementById('stuTaskBadge')) document.getElementById('stuTaskBadge').textContent = pendingCount;
+      if (document.getElementById('stuTaskStatPending')) document.getElementById('stuTaskStatPending').textContent = pendingCount;
+      if (document.getElementById('stuTaskStatDone')) document.getElementById('stuTaskStatDone').textContent = doneCount;
+      if (document.getElementById('stuTaskStatMedia')) document.getElementById('stuTaskStatMedia').textContent = matTasks.length;
+
+      const pMode = document.getElementById('stuTaskPeriodMode')?.value || 'all';
+      const pVal = document.getElementById('stuTaskPeriodValue')?.value || '';
+
+      const filtered = myTasks.filter(t => {
+        const isMat = t.taskType === 'material';
+        const st = subMap[t.taskId]?.status || 'ยังไม่ส่ง';
+        if (stuTaskFilter === 'pending' && (isMat || st !== 'ยังไม่ส่ง')) return false;
+        if (stuTaskFilter === 'submitted' && (isMat || st === 'ยังไม่ส่ง')) return false;
+        if (stuTaskFilter === 'material' && !isMat) return false;
+        if (pMode !== 'all' && pVal) {
+          const key = getTaskPeriodKey(t.createdAt || t.dueDate, pMode);
+          if (!key.startsWith(pVal + '|')) return false;
+        }
+        return true;
+      });
+
+      const taskBox = document.getElementById('stuTaskList');
+      const emptyBox = document.getElementById('stuTaskEmpty');
+      if (emptyBox) emptyBox.classList.toggle('hidden', filtered.length > 0);
+      if (!taskBox) return;
+
+      const mediaIcons = { video: '🎬', slide: '📊', pdf: '📄', worksheet: '📝', link: '🔗' };
+
+      taskBox.innerHTML = filtered.map(t => {
+        const isMaterial = t.taskType === 'material';
+        const isOpen = t.status === 'เปิดรับงาน';
+        const sub = subMap[t.taskId];
+
+        let subBadgeHtml = '';
+        if (!isMaterial) {
+          const st = sub ? sub.status : 'ยังไม่ส่ง';
+          const stColor = st === 'ตรวจแล้ว'
+            ? 'bg-emerald-100 text-emerald-700'
+            : (st === 'ส่งแล้ว' ? 'bg-sky-100 text-sky-700' : (st === 'ส่งช้า' ? 'bg-amber-100 text-amber-700' : 'bg-rose-50 text-rose-600'));
+          const scoreTxt = (sub && sub.score !== null && sub.score !== undefined && sub.score !== '')
+            ? ` • ${sub.score}/${t.maxScore} คะแนน`
+            : '';
+          subBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${stColor}">${escapeHtml(st + scoreTxt)}</span>`;
+        }
+
+        const mediaList = Array.isArray(t.media) && t.media.length
+          ? t.media
+          : (t.link ? [{ type: 'link', title: 'เปิดใบงาน / ลิงก์แนบ', url: t.link }] : []);
+
+        const mediaHtml = mediaList.length
+          ? `<div class="flex flex-wrap gap-1.5 mt-2.5">${mediaList.map(m => {
+              const canEmbed = !!toEmbedMediaUrl(m.url);
+              return canEmbed
+                ? `<button type="button" onclick="openMediaPreview(decodeURIComponent('${encAttr(m.url)}'), decodeURIComponent('${encAttr(m.title || t.title)}'))" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-theme text-xs font-semibold transition">${mediaIcons[m.type] || '🎬'} ${escapeHtml(m.title || 'เปิดดูสื่อ')}</button>`
+                : `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-theme text-xs font-medium transition">${mediaIcons[m.type] || '🔗'} ${escapeHtml(m.title || 'เปิดสื่อ')}</a>`;
+            }).join('')}</div>`
+          : '';
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-theme-soft flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isMaterial ? 'bg-purple-100 text-purple-700' : (isOpen ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500')}">
+                    ${isMaterial ? '📚 สื่อการสอน' : escapeHtml(t.status)}
+                  </span>
+                  ${subBadgeHtml}
+                </div>
+                <span class="text-xs font-semibold text-theme">
+                  ${isMaterial ? 'เอกสารประกอบการเรียน' : `${escapeHtml(t.category)} (${t.maxScore} คะแนน)`}
+                </span>
+              </div>
+              <h4 class="font-bold text-gray-800">${escapeHtml(t.title)}</h4>
+              <p class="text-[11px] text-gray-400">วิชา${escapeHtml(t.subject)} • ชั้น ${escapeHtml(t.room)}</p>
+              <p class="text-xs text-gray-600 mt-1.5 whitespace-pre-line">${escapeHtml(t.description || 'ไม่มีรายละเอียดเพิ่มเติม')}</p>
+              ${mediaHtml}
+              ${sub && sub.note ? `<div class="mt-2 px-2.5 py-1.5 rounded-xl bg-amber-50/80 border border-amber-100 text-[11px] text-amber-800">💬 หมายเหตุจากครู: ${escapeHtml(sub.note)}</div>` : ''}
+            </div>
+            <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs">
+              <span class="text-gray-500">${isMaterial ? `📅 เผยแพร่: <strong class="text-gray-700">${escapeHtml(t.createdAt || '-')}</strong>` : `📅 กำหนดส่ง: <strong class="text-gray-700">${escapeHtml(t.dueDate || 'ตามที่ครูนัดหมาย')}</strong>`}</span>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     // =========================================================
@@ -2984,7 +3372,18 @@ function applyTeacherDelta(res) {
 
   if (res.assignments) {
     teacherState.assignments = res.assignments;
+  }
+
+  if (res.submissions) {
+    teacherState.submissions = res.submissions;
+  }
+
+  if (res.assignments || res.submissions) {
     renderAssignmentsSection();
+    const subModal = document.getElementById('submissionCheckModal');
+    if (subModal && !subModal.classList.contains('hidden') && activeSubTaskId) {
+      openSubmissionCheckModal(encodeURIComponent(activeSubTaskId));
+    }
   }
 
   updateSyncBadge('teacher');
@@ -3477,68 +3876,200 @@ function applyTeacherDelta(res) {
       }).join('');
     }
 
-    // ---------- Teacher Tab 3: Assignments ----------
+   // ---------- ฝั่งคุณครู: แท็บสั่งงาน / สื่อการสอน / เช็กส่งงาน ----------
+    let taskMediaDraft = [];
+
+    function normTaskStuId(id) {
+      return String(id || '').trim().toUpperCase().replace(/^0+/, '');
+    }
+
+    function setTeaTaskTypeFilter(filter) {
+      teaTaskTypeFilter = filter || 'all';
+      document.querySelectorAll('[data-teatf]').forEach(btn => {
+        btn.classList.toggle('nav-active', btn.dataset.teatf === teaTaskTypeFilter);
+      });
+      renderAssignmentsSection();
+    }
+
     function renderAssignmentsSection() {
-      const list = (teacherState.assignments || []).filter(t => !selectedCourseId || t.courseId === selectedCourseId);
-      document.getElementById('teaTaskCountBadge').textContent = list.length;
-      document.getElementById('teaAssignmentEmpty').classList.toggle('hidden', list.length > 0);
-      document.getElementById('teaAssignmentGrid').innerHTML = list.map(t => {
+      const scoped = (teacherState.assignments || []).filter(t => !selectedCourseId || t.courseId === selectedCourseId);
+      const badgeEl = document.getElementById('teaTaskCountBadge');
+      if (badgeEl) badgeEl.textContent = scoped.length;
+
+      const df = document.getElementById('teaTaskDateField')?.value || 'createdAt';
+      const pMode = document.getElementById('teaTaskPeriodMode')?.value || 'all';
+      const pValEl = document.getElementById('teaTaskPeriodValue');
+      if (pMode !== 'all' && pValEl) {
+        populatePeriodDropdown('tea', scoped, df);
+      }
+      const pVal = pValEl?.value || '';
+
+      const list = scoped.filter(t => {
+        const type = t.taskType || 'assignment';
+        if (teaTaskTypeFilter === 'assignment' && type === 'material') return false;
+        if (teaTaskTypeFilter === 'material' && type !== 'material') return false;
+        if (pMode !== 'all' && pVal) {
+          const raw = df === 'dueDate' ? (t.dueDate || t.createdAt) : (t.createdAt || t.dueDate);
+          const key = getTaskPeriodKey(raw, pMode);
+          if (!key.startsWith(pVal + '|')) return false;
+        }
+        return true;
+      });
+
+      const emptyEl = document.getElementById('teaAssignmentEmpty');
+      const gridEl = document.getElementById('teaAssignmentGrid');
+      if (!gridEl) return;
+      if (emptyEl) emptyEl.classList.toggle('hidden', list.length > 0);
+
+      const mediaIcons = { video: '🎬', slide: '📊', pdf: '📄', worksheet: '📝', link: '🔗' };
+
+      gridEl.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">` + list.map(t => {
+        const isMaterial = t.taskType === 'material';
         const isOpen = t.status === 'เปิดรับงาน';
         const key = encodeURIComponent(t.taskId);
+
+        const courseStudents = (teacherState.students || []).filter(s => s.courseId === t.courseId);
+        const taskSubs = (teacherState.submissions || []).filter(s => s.taskId === t.taskId);
+        const submittedCount = taskSubs.filter(s => s.status === 'ส่งแล้ว' || s.status === 'ส่งช้า' || s.status === 'ตรวจแล้ว').length;
+        const gradedCount = taskSubs.filter(s => s.status === 'ตรวจแล้ว').length;
+
+        const mediaList = Array.isArray(t.media) && t.media.length
+          ? t.media
+          : (t.link ? [{ type: 'link', title: 'เปิดใบงาน / ลิงก์แนบ', url: t.link }] : []);
+
+        const mediaHtml = mediaList.length
+          ? `<div class="flex flex-wrap gap-1.5 mt-2">${mediaList.map(m => {
+              const canEmbed = !!toEmbedMediaUrl(m.url);
+              return canEmbed
+                ? `<button type="button" onclick="openMediaPreview(decodeURIComponent('${encAttr(m.url)}'), decodeURIComponent('${encAttr(m.title || t.title)}'))" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-theme text-[11px] font-semibold transition">${mediaIcons[m.type] || '🎬'} ${escapeHtml(m.title || 'เปิดสื่อ')}</button>`
+                : `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-theme text-[11px] font-medium transition">${mediaIcons[m.type] || '🔗'} ${escapeHtml(m.title || 'เปิดสื่อ')}</a>`;
+            }).join('')}</div>`
+          : '';
+
         return `
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-theme-soft flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-orange-100 text-orange-700">${escapeHtml(t.room)}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isOpen ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}">${escapeHtml(t.status)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isMaterial ? 'bg-purple-100 text-purple-700' : (isOpen ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500')}">
+                    ${isMaterial ? '📚 สื่อการสอน' : escapeHtml(t.status)}
+                  </span>
+                  ${!isMaterial ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700">ส่ง ${submittedCount}/${courseStudents.length} • ตรวจ ${gradedCount}</span>` : ''}
                 </div>
-                <span class="text-xs font-semibold text-theme">${escapeHtml(t.category)} • ${t.maxScore} คะแนน</span>
+                <span class="text-xs font-semibold text-theme">
+                  ${isMaterial ? 'เอกสารประกอบการเรียน' : `${escapeHtml(t.category)} • ${t.maxScore} คะแนน`}
+                </span>
               </div>
               <h4 class="font-bold text-gray-800">${escapeHtml(t.title)}</h4>
               <p class="text-[11px] text-gray-400">วิชา${escapeHtml(t.subject)}</p>
               <p class="text-xs text-gray-600 mt-1.5 whitespace-pre-line">${escapeHtml(t.description || '-')}</p>
+              ${mediaHtml}
             </div>
             <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between flex-wrap gap-2 text-xs">
-              <span class="text-gray-500">📅 ส่งภายใน: <strong>${escapeHtml(t.dueDate || '-')}</strong></span>
-              <div class="flex items-center gap-1.5">
-                ${t.link ? '<a href="' + escapeHtml(t.link) + '" target="_blank" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-medium">🔗 ลิงก์</a>' : ''}
-                <button onclick="openAssignmentModal('${key}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-medium">✏️ แก้ไข</button>
-                <button onclick="confirmDeleteAssignment('${key}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600">🗑️</button>
+              <span class="text-gray-500">${isMaterial ? `📅 เผยแพร่: <strong>${escapeHtml(t.createdAt || '-')}</strong>` : `📅 ส่งภายใน: <strong>${escapeHtml(t.dueDate || '-')}</strong>`}</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${!isMaterial ? `<button type="button" onclick="openSubmissionCheckModal('${key}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold">✅ ตรวจงาน / เช็กส่ง</button>` : ''}
+                <button type="button" onclick="openAssignmentModal('${key}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 font-medium">✏️ แก้ไข</button>
+                <button type="button" onclick="confirmDeleteAssignment('${key}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600">🗑️</button>
               </div>
             </div>
           </div>`;
-      }).join('');
+      }).join('') + `</div>`;
     }
 
-    function openAssignmentModal(encodedTaskId) {
+    function toggleTaskTypeFields() {
+      const isMat = document.getElementById('tTaskType')?.value === 'material';
+      const scoreBox = document.getElementById('tScoreFieldsBox');
+      const dueBox = document.getElementById('tDueDateBox');
+      if (scoreBox) scoreBox.classList.toggle('hidden', isMat);
+      if (dueBox) dueBox.classList.toggle('hidden', isMat);
+    }
+
+    function renderMediaBuilderRows() {
+      const box = document.getElementById('mediaBuilderList');
+      if (!box) return;
+      if (!taskMediaDraft.length) {
+        box.innerHTML = '<p class="text-[11px] text-gray-400">ยังไม่มีสื่อแนบ กดปุ่ม "➕ เพิ่มสื่อ" ด้านบนเพื่อแนบคลิป สไลด์ PDF หรือลิงก์ใบงาน</p>';
+        return;
+      }
+      box.innerHTML = taskMediaDraft.map((m, idx) => `
+        <div class="grid grid-cols-12 gap-1.5 items-center bg-white p-2 rounded-xl border border-sky-200">
+          <select onchange="taskMediaDraft[${idx}].type = this.value" class="col-span-3 px-2 py-1.5 rounded-lg border border-gray-200 text-xs bg-white">
+            <option value="video" ${m.type === 'video' ? 'selected' : ''}>🎬 คลิปวิดีโอ</option>
+            <option value="slide" ${m.type === 'slide' ? 'selected' : ''}>📊 สไลด์</option>
+            <option value="pdf" ${m.type === 'pdf' ? 'selected' : ''}>📄 PDF/ใบความรู้</option>
+            <option value="worksheet" ${m.type === 'worksheet' ? 'selected' : ''}>📝 ใบงาน/ฟอร์ม</option>
+            <option value="link" ${m.type === 'link' ? 'selected' : ''}>🔗 ลิงก์ทั่วไป</option>
+          </select>
+          <input type="text" value="${escapeHtml(m.title || '')}" oninput="taskMediaDraft[${idx}].title = this.value" placeholder="ชื่อสื่อ..." class="col-span-4 px-2 py-1.5 rounded-lg border border-gray-200 text-xs">
+          <input type="url" value="${escapeHtml(m.url || '')}" oninput="taskMediaDraft[${idx}].url = this.value" placeholder="https://..." class="col-span-4 px-2 py-1.5 rounded-lg border border-gray-200 text-xs">
+          <button type="button" onclick="removeMediaInputRow(${idx})" class="col-span-1 text-red-500 hover:bg-red-50 rounded-lg py-1 text-xs font-bold">✕</button>
+        </div>`).join('');
+    }
+
+    function addMediaInputRow(preset) {
+      taskMediaDraft.push(preset || { type: 'video', title: '', url: '' });
+      renderMediaBuilderRows();
+    }
+
+    function removeMediaInputRow(idx) {
+      taskMediaDraft.splice(idx, 1);
+      renderMediaBuilderRows();
+    }
+
+    function openAssignmentModal(encodedTaskId, defaultType) {
       document.getElementById('assignmentForm').reset();
+      taskMediaDraft = [];
+
       if (encodedTaskId) {
         const tid = decodeURIComponent(encodedTaskId);
-        const t = teacherState.assignments.find(item => item.taskId === tid);
+        const t = (teacherState.assignments || []).find(item => item.taskId === tid);
         if (!t) return;
-        document.getElementById('taskModalTitle').textContent = '✏️ แก้ไขงานที่สั่ง';
+        const typeVal = t.taskType || 'assignment';
+        document.getElementById('taskModalTitle').textContent = typeVal === 'material' ? '✏️ แก้ไขสื่อการสอน' : '✏️ แก้ไขงานที่สั่ง';
         document.getElementById('tTaskId').value = t.taskId;
-        document.getElementById('tCreatedAt').value = t.createdAt;
         document.getElementById('tCourseId').value = t.courseId;
+        document.getElementById('tTaskType').value = typeVal;
         document.getElementById('tTitle').value = t.title;
         document.getElementById('tDesc').value = t.description;
-        document.getElementById('tCategory').value = t.category;
+        if (t.category && t.category !== 'สื่อการสอน') document.getElementById('tCategory').value = t.category;
         document.getElementById('tMaxScore').value = t.maxScore;
-        document.getElementById('tDueDate').value = t.dueDate;
-        document.getElementById('tLink').value = t.link;
-        document.getElementById('tStatus').value = t.status;
+        document.getElementById('tCreatedAt').value = t.createdAt || '';
+        document.getElementById('tDueDate').value = t.dueDate || '';
+        document.getElementById('tStatus').value = t.status || 'เปิดรับงาน';
+
+        if (Array.isArray(t.media) && t.media.length) {
+          taskMediaDraft = t.media.map(m => ({ ...m }));
+        } else if (t.link) {
+          taskMediaDraft = [{ type: 'worksheet', title: 'ลิงก์ใบงาน / แบบฟอร์ม', url: t.link }];
+        }
       } else {
-        document.getElementById('taskModalTitle').textContent = '📝 สั่งงาน / การบ้านใหม่';
+        const typeVal = defaultType || 'assignment';
+        document.getElementById('taskModalTitle').textContent = typeVal === 'material' ? '📚 เพิ่มสื่อการสอนใหม่' : '📝 สั่งงาน / การบ้านใหม่';
         document.getElementById('tTaskId').value = '';
-        document.getElementById('tCreatedAt').value = '';
+        document.getElementById('tTaskType').value = typeVal;
+        document.getElementById('tCreatedAt').value = new Date().toISOString().slice(0, 10);
         if (selectedCourseId) document.getElementById('tCourseId').value = selectedCourseId;
       }
+
+      toggleTaskTypeFields();
+      renderMediaBuilderRows();
       openModal('assignmentModal');
     }
 
     function handleSaveAssignment(e) {
       e.preventDefault();
+      const taskType = document.getElementById('tTaskType').value || 'assignment';
+      const validMedia = taskMediaDraft
+        .filter(m => m && String(m.url || '').trim())
+        .map(m => ({
+          type: m.type || 'link',
+          title: String(m.title || 'สื่อประกอบการเรียน').trim(),
+          url: String(m.url || '').trim()
+        }));
+      const primaryLink = validMedia.length ? validMedia[0].url : '';
+
       const payload = {
         taskId: document.getElementById('tTaskId').value,
         createdAt: document.getElementById('tCreatedAt').value,
@@ -3546,18 +4077,26 @@ function applyTeacherDelta(res) {
         title: document.getElementById('tTitle').value.trim(),
         description: document.getElementById('tDesc').value.trim(),
         category: document.getElementById('tCategory').value,
-        maxScore: document.getElementById('tMaxScore').value,
-        dueDate: document.getElementById('tDueDate').value,
-        link: document.getElementById('tLink').value.trim(),
-        status: document.getElementById('tStatus').value
+        maxScore: taskType === 'material' ? 0 : document.getElementById('tMaxScore').value,
+        dueDate: taskType === 'material' ? '' : document.getElementById('tDueDate').value,
+        link: primaryLink,
+        status: taskType === 'material' ? 'เผยแพร่' : document.getElementById('tStatus').value,
+        taskType: taskType,
+        media: validMedia
       };
+
       closeModal('assignmentModal');
-      showLoading(true, 'กำลังบันทึกงานที่สั่ง...');
+      showLoading(true, taskType === 'material' ? 'กำลังเผยแพร่สื่อการสอน...' : 'กำลังบันทึกงานที่สั่ง...');
       google.script.run
         .withSuccessHandler(function(res) {
           applyTeacherDelta(res);
           showLoading(false);
-          Swal.fire({ icon: 'success', title: 'สั่งงานเรียบร้อย! นักเรียนเห็นได้ทันที 🐱', timer: 1500, showConfirmButton: false });
+          Swal.fire({
+            icon: 'success',
+            title: taskType === 'material' ? 'เผยแพร่สื่อการสอนเรียบร้อย! 📚' : 'สั่งงานเรียบร้อย! นักเรียนเห็นได้ทันที 🐱',
+            timer: 1500,
+            showConfirmButton: false
+          });
         })
         .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
         .saveAssignment(activeTeacherId, teacherPin, payload);
@@ -3565,17 +4104,166 @@ function applyTeacherDelta(res) {
 
     function confirmDeleteAssignment(encodedTaskId) {
       const tid = decodeURIComponent(encodedTaskId);
-      Swal.fire({ title: 'ลบงานนี้?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#EF4444', confirmButtonText: 'ลบเลย', cancelButtonText: 'ยกเลิก' })
-        .then(r => {
-          if (!r.isConfirmed) return;
-          showLoading(true, 'กำลังลบงาน...');
-          google.script.run
-            .withSuccessHandler(function(res) {
-              applyTeacherDelta(res);
-              showLoading(false);
-            })
-            .deleteAssignment(activeTeacherId, teacherPin, tid);
-        });
+      Swal.fire({
+        title: 'ลบรายการนี้?',
+        text: 'ประวัติการส่งงานและคะแนนของชิ้นงานนี้จะถูกลบด้วย',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#EF4444',
+        confirmButtonText: 'ลบเลย',
+        cancelButtonText: 'ยกเลิก'
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        showLoading(true, 'กำลังลบข้อมูล...');
+        google.script.run
+          .withSuccessHandler(function(res) {
+            applyTeacherDelta(res);
+            showLoading(false);
+          })
+          .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
+          .deleteAssignment(activeTeacherId, teacherPin, tid);
+      });
+    }
+
+    // ---------- หน้าต่างเช็กการส่งงาน & ให้คะแนน (submissionCheckModal) ----------
+    function openSubmissionCheckModal(encodedTaskId) {
+      activeSubTaskId = decodeURIComponent(encodedTaskId);
+      const task = (teacherState.assignments || []).find(t => t.taskId === activeSubTaskId);
+      if (!task) return;
+
+      document.getElementById('subModalTitle').textContent = '📋 เช็กการส่งงาน: ' + task.title;
+      document.getElementById('subModalMeta').textContent = `${task.room} • วิชา${task.subject} • หมวด${task.category}`;
+      document.getElementById('subModalMaxLbl').textContent = task.maxScore;
+      document.getElementById('subSyncCategoryLabel').textContent = task.category;
+      document.getElementById('subModalSearch').value = '';
+      subModalFilter = 'all';
+
+      const students = (teacherState.students || [])
+        .filter(s => s.courseId === task.courseId)
+        .sort((a, b) => (parseInt(a.no, 10) || 999) - (parseInt(b.no, 10) || 999));
+
+      const subMap = {};
+      (teacherState.submissions || []).forEach(sub => {
+        if (sub.taskId === task.taskId) subMap[normTaskStuId(sub.studentId)] = sub;
+      });
+
+      activeSubDraft = students.map(s => {
+        const sub = subMap[normTaskStuId(s.id)];
+        return {
+          studentId: s.id,
+          no: s.no || '-',
+          studentName: (s.prefix || '') + (s.name || ''),
+          status: sub ? sub.status : 'ยังไม่ส่ง',
+          score: (sub && sub.score !== null && sub.score !== undefined) ? sub.score : '',
+          note: sub ? (sub.note || '') : ''
+        };
+      });
+
+      updateSubModalStats();
+      renderSubmissionCheckRows();
+      openModal('submissionCheckModal');
+    }
+
+    function updateSubModalStats() {
+      const all = activeSubDraft.length;
+      const done = activeSubDraft.filter(x => x.status === 'ส่งแล้ว' || x.status === 'ตรวจแล้ว').length;
+      const late = activeSubDraft.filter(x => x.status === 'ส่งช้า').length;
+      const missing = activeSubDraft.filter(x => x.status === 'ยังไม่ส่ง').length;
+      document.getElementById('subStatAll').textContent = all;
+      document.getElementById('subStatDone').textContent = done;
+      document.getElementById('subStatLate').textContent = late;
+      document.getElementById('subStatMissing').textContent = missing;
+    }
+
+    function setSubModalFilter(filter) {
+      subModalFilter = filter || 'all';
+      document.querySelectorAll('[data-subf]').forEach(btn => {
+        btn.classList.toggle('nav-active', btn.dataset.subf === subModalFilter);
+      });
+      renderSubmissionCheckRows();
+    }
+
+    function renderSubmissionCheckRows() {
+      const task = (teacherState.assignments || []).find(t => t.taskId === activeSubTaskId);
+      const maxScore = task ? task.maxScore : 10;
+      const q = (document.getElementById('subModalSearch')?.value || '').trim().toLowerCase();
+
+      const rows = activeSubDraft.filter(item => {
+        if (subModalFilter === 'missing' && item.status !== 'ยังไม่ส่ง') return false;
+        if (subModalFilter === 'submitted' && item.status === 'ยังไม่ส่ง') return false;
+        if (q && !item.studentName.toLowerCase().includes(q) && !String(item.studentId).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('subModalTableBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-400">ไม่พบรายชื่อนักเรียนตามตัวกรอง</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(item => {
+        const idx = activeSubDraft.indexOf(item);
+        return `
+          <tr class="hover:bg-orange-50/40">
+            <td class="px-3 py-2 text-center text-xs text-gray-500">${escapeHtml(item.no)}</td>
+            <td class="px-3 py-2">
+              <div class="font-semibold text-gray-800">${escapeHtml(item.studentName)}</div>
+              <div class="text-[11px] text-gray-400">รหัส ${escapeHtml(item.studentId)}</div>
+            </td>
+            <td class="px-3 py-2 text-center">
+              <select onchange="activeSubDraft[${idx}].status = this.value; updateSubModalStats();" class="px-2 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold bg-white">
+                <option value="ยังไม่ส่ง" ${item.status === 'ยังไม่ส่ง' ? 'selected' : ''}>❌ ยังไม่ส่ง</option>
+                <option value="ส่งแล้ว" ${item.status === 'ส่งแล้ว' ? 'selected' : ''}>📥 ส่งแล้ว</option>
+                <option value="ส่งช้า" ${item.status === 'ส่งช้า' ? 'selected' : ''}>⏰ ส่งช้า</option>
+                <option value="ตรวจแล้ว" ${item.status === 'ตรวจแล้ว' ? 'selected' : ''}>✅ ตรวจแล้ว</option>
+              </select>
+            </td>
+            <td class="px-3 py-2 text-center">
+              <input type="number" min="0" max="${maxScore}" step="0.5" value="${item.score}" placeholder="-"
+                oninput="activeSubDraft[${idx}].score = this.value; if(this.value !== '') { activeSubDraft[${idx}].status = 'ตรวจแล้ว'; this.closest('tr').querySelector('select').value = 'ตรวจแล้ว'; updateSubModalStats(); }"
+                class="w-20 px-2 py-1.5 rounded-xl border border-gray-200 text-xs text-center font-bold">
+            </td>
+            <td class="px-3 py-2">
+              <input type="text" value="${escapeHtml(item.note)}" oninput="activeSubDraft[${idx}].note = this.value" placeholder="หมายเหตุ..."
+                class="w-full px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs">
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function markAllSubmissions(statusVal) {
+      activeSubDraft.forEach(item => {
+        if (item.status === 'ยังไม่ส่ง') item.status = statusVal;
+      });
+      updateSubModalStats();
+      renderSubmissionCheckRows();
+    }
+
+    function giveFullScoreToSubmitted() {
+      const task = (teacherState.assignments || []).find(t => t.taskId === activeSubTaskId);
+      if (!task) return;
+      activeSubDraft.forEach(item => {
+        if (item.status !== 'ยังไม่ส่ง') {
+          item.status = 'ตรวจแล้ว';
+          item.score = task.maxScore;
+        }
+      });
+      updateSubModalStats();
+      renderSubmissionCheckRows();
+    }
+
+    function handleSaveSubmissions() {
+      const syncToGradebook = !!document.getElementById('subSyncToGradebook')?.checked;
+      closeModal('submissionCheckModal');
+      showLoading(true, 'กำลังบันทึกผลการตรวจงานและอัปเดตคะแนน...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          applyTeacherDelta(res);
+          showLoading(false);
+          Swal.fire({ icon: 'success', title: 'บันทึกผลการตรวจงานเรียบร้อย! ✅', timer: 1500, showConfirmButton: false });
+        })
+        .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
+        .saveTaskSubmissions(activeTeacherId, teacherPin, activeSubTaskId, activeSubDraft, syncToGradebook);
     }
 
     // ---------- Student CRUD & Settings Modals ----------
@@ -3813,6 +4501,9 @@ function applyTeacherDelta(res) {
         google.script.run
           .withSuccessHandler(function(res) {
             teacherState = res;
+            if (selectedCourseId && !teacherState.courses.some(c => c.courseId === selectedCourseId)) {
+              selectedCourseId = teacherState.courses.length ? teacherState.courses[0].courseId : '';
+            }
             if (res && res.version) lastSyncVersion = String(res.version);
             clearPortalLocalCache(activeTeacherId);
             populateCourseSelects(); renderTeacherAll(); updateSyncBadge('teacher'); showLoading(false);
@@ -3861,6 +4552,9 @@ function applyTeacherDelta(res) {
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
+    function encAttr(str) {
+  return encodeURIComponent(String(str || '')).replace(/'/g, '%27');
+}
 
 window.addEventListener('DOMContentLoaded', function() {
   updateLiveClock();
