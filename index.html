@@ -1514,9 +1514,21 @@ fetch(GAS_API_URL, {
 
     function renderSchoolAndTeacherDropdowns(targetSchool, targetTeacherId) {
       const schools = getUniqueSchools();
-      if (!schools.length) return '';
+      if (!schools.length) {
+        ['loginStudentSchool', 'loginTeacherSchool'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = '<option value="">-- ยังไม่มีข้อมูลโรงเรียน --</option>';
+        });
+        ['loginStudentTeacher', 'loginTeacherSelect'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = '<option value="">-- กรุณาสมัครบัญชีคุณครูใหม่ด้านล่าง --</option>';
+        });
+        return '';
+      }
 
-      const schoolObj = schools.find(s => s.name === targetSchool) || schools[0];
+      const explicitTeacher = targetTeacherId ? teachersList.find(t => t.teacherId === targetTeacherId) : null;
+      const effectiveSchoolName = explicitTeacher ? explicitTeacher.schoolName : targetSchool;
+      const schoolObj = schools.find(s => s.name === effectiveSchoolName) || schools[0];
       activeSchool = schoolObj.name;
 
       const schoolOpts = schools.map(s =>
@@ -2084,7 +2096,7 @@ function applyPortalResponse(data) {
 // 2) ฟังก์ชันเปิดหน้าเว็บแบบเร็ว (ดึงแคชโชว์ทันที + อัปเดตจากเซิร์ฟเวอร์รอบเดียว)
 function initAppFast(preferredTid, preferredSchool) {
   const savedSchool = preferredSchool || localStorage.getItem('sc_last_school') || '';
-const savedTid = preferredTid || localStorage.getItem('sc_last_teacher_id') || '';
+  const savedTid = preferredTid || (preferredSchool ? '' : (localStorage.getItem('sc_last_teacher_id') || ''));
 
   // อ่านแคชในเครื่อง ถ้าเคยเข้าเว็บแล้วให้แสดงทันทีไม่ต้องรอโหลด
   const cachedTeachers = readLocalCache('sc_cache_teachers');
@@ -2527,6 +2539,7 @@ function confirmDeleteCourse(courseId) {
       stopAutoSync();
       activeRole = 'login';
       teacherPin = '';
+      selectedCourseId = '';
       studentState = null;
       studentSessionPass = '';
       dirtyMap = {};
@@ -2860,12 +2873,20 @@ function confirmDeleteCourse(courseId) {
       google.script.run
         .withSuccessHandler(function(res) {
           isSyncing = false;
+          if (!res || res.unchanged) {
+            updateSyncBadge('teacher');
+            return;
+          }
+          if (res.version) lastSyncVersion = String(res.version);
           // ตรวจสอบอีกครั้งก่อนอัปเดต UI เผื่อคุณครูเริ่มพิมพ์ระหว่างรอข้อมูลกลับมา
           if (silent && ((quickEditMode && Object.keys(dirtyMap).length > 0) || (activeTeacherTab === 'attendance' && attSubMode === 'daily' && attDirty) || isAnyModalOpen())) {
             updateSyncBadge('teacher');
             return;
           }
           teacherState = res;
+          if (selectedCourseId && !teacherState.courses.some(c => c.courseId === selectedCourseId)) {
+            selectedCourseId = teacherState.courses.length ? teacherState.courses[0].courseId : '';
+          }
           applyBranding(res.settings);
           populateCourseSelects();
           renderTeacherAll();
@@ -2875,7 +2896,7 @@ function confirmDeleteCourse(courseId) {
           isSyncing = false;
           if (silent) updateSyncBadge('teacher', '⚠️ รอซิงก์ใหม่');
         })
-        .syncTeacherData(activeTeacherId, teacherPin);
+        .syncTeacherData(activeTeacherId, teacherPin, silent ? lastSyncVersion : '');
     }
 
     function renderTeacherAll() {
@@ -3749,6 +3770,8 @@ function applyTeacherDelta(res) {
               const parsed = parseSchoolTeacher(t.teacherName);
               t.schoolName = parsed.school;
               t.displayName = parsed.name;
+              activeSchool = parsed.school;
+              try { localStorage.setItem('sc_last_school', parsed.school); } catch (e) {}
             }
           }
           applyTeacherDelta(res);
