@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Smart Classroom - ห้องเรียนอัจฉริยะ</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -254,7 +254,54 @@
     body.dark-mode .swal2-html-container {
       color: #F1F5F9 !important;
     }
+/* ===== ปรับแต่งเพื่อมือถือและคอมพิวเตอร์ ===== */
+button, a, select, input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 
+/* เลื่อนตารางบนมือถือได้ลื่นขึ้น */
+.overflow-x-auto, .overflow-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ตรึงคอลัมน์ชื่อนักเรียนด้านซ้ายเมื่อเลื่อนตารางคะแนนบนมือถือ */
+.sticky-name-col {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  background-color: #FFFFFF;
+  box-shadow: 2px 0 6px -2px rgba(0, 0, 0, 0.08);
+}
+thead .sticky-name-col {
+  z-index: 20;
+  background-color: #FFF1E6;
+}
+body.dark-mode .sticky-name-col {
+  background-color: #1E293B;
+}
+body.dark-mode thead .sticky-name-col {
+  background-color: #334155;
+}
+
+@media screen and (max-width: 768px) {
+  .score-inline {
+    width: 68px;
+    padding: 6px 4px;
+  }
+  /* เพิ่มระยะขอบล่างเผื่อแถบเมนูมือถือและ iPhone Home Bar */
+  .mobile-safe-pb {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
+  }
+}
+
+/* แถบเลื่อนเรียบหรูบนคอมพิวเตอร์ */
+@media screen and (min-width: 1024px) {
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.45); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.75); }
+}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -924,8 +971,8 @@
         <select id="pmRoomFilter" onchange="renderPasswordManagerList()" class="px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold bg-white"></select>
         <input id="pmSearchInput" type="text" oninput="renderPasswordManagerList()" placeholder="🔍 ค้นหาชื่อ หรือ รหัสประจำตัว..." class="px-3 py-1.5 rounded-xl border border-gray-200 text-xs flex-1 min-w-[180px]">
       </div>
-      <div class="overflow-y-auto flex-1">
-        <table class="w-full text-xs text-left">
+      <div class="overflow-auto flex-1">
+  <table class="w-full min-w-[540px] text-xs text-left">
           <thead class="bg-gray-50 text-gray-600 border-b sticky top-0">
             <tr>
               <th class="px-3 py-2.5 text-center">ที่</th>
@@ -1177,8 +1224,8 @@
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto">
-        <table class="w-full text-xs sm:text-sm">
+      <div class="flex-1 overflow-auto">
+  <table class="w-full min-w-[620px] text-xs sm:text-sm">
           <thead class="bg-gray-50 text-gray-600 sticky top-0 z-10 border-b">
             <tr>
               <th class="px-3 py-2.5 text-center w-12">เลขที่</th>
@@ -2104,7 +2151,8 @@ function applyDarkModePreference() {
         };
         const animName = animMap[preset.fxMode] || 'themeFloatUp';
         let html = '';
-        for (let i = 0; i < 18; i++) {
+        const particleCount = window.innerWidth < 768 ? 8 : 18;
+        for (let i = 0; i < particleCount; i++) {
           const icon = preset.particles[i % preset.particles.length];
           const left = ((i * 19 + 7) % 96) + 1;
           const duration = 9 + (i % 7) * 1.6;
@@ -3527,6 +3575,18 @@ function applyTeacherDelta(res) {
       renderScoreTable();
     }
 
+function handleScoreKeydown(e, field) {
+      if (e.key !== 'Enter' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const inputs = Array.from(document.querySelectorAll('#studentTableBody input[data-score-field="' + field + '"]'));
+      const idx = inputs.indexOf(e.target);
+      const nextIdx = e.key === 'ArrowUp' ? idx - 1 : idx + 1;
+      if (inputs[nextIdx]) {
+        inputs[nextIdx].focus();
+        inputs[nextIdx].select();
+      }
+    }
+
     function onInlineScoreChange(encodedRecordId, field, inputEl) {
       const rid = decodeURIComponent(encodedRecordId);
       const st = teacherState.students.find(item => item.recordId === rid);
@@ -3589,7 +3649,7 @@ function applyTeacherDelta(res) {
         const total = Math.round((cur.pre + cur.post + cur.aff + cur.mid + cur.fin) * 100) / 100;
         const grd = calcGradeClient(total);
         const cell = (f, v, m) => quickEditMode
-          ? '<input type="number" min="0" max="' + m + '" step="0.5" value="' + v + '" oninput="onInlineScoreChange(\'' + key + '\',\'' + f + '\',this)" class="score-inline">'
+          ? '<input type="number" inputmode="decimal" data-score-field="' + f + '" min="0" max="' + m + '" step="0.5" value="' + v + '" oninput="onInlineScoreChange(\'' + key + '\',\'' + f + '\',this)" onkeydown="handleScoreKeydown(event,\'' + f + '\')" class="score-inline">'
           : '<span class="' + (v > 0 ? 'font-medium text-gray-800' : 'text-gray-400') + '">' + v + '</span>';
 
         const passBadge = s.password
@@ -3994,17 +4054,17 @@ function applyTeacherDelta(res) {
         return;
       }
       box.innerHTML = taskMediaDraft.map((m, idx) => `
-        <div class="grid grid-cols-12 gap-1.5 items-center bg-white p-2 rounded-xl border border-sky-200">
-          <select onchange="taskMediaDraft[${idx}].type = this.value" class="col-span-3 px-2 py-1.5 rounded-lg border border-gray-200 text-xs bg-white">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-1.5 items-center bg-white p-2.5 sm:p-2 rounded-xl border border-sky-200">
+          <select onchange="taskMediaDraft[${idx}].type = this.value" class="sm:col-span-3 px-2 py-2 sm:py-1.5 rounded-lg border border-gray-200 text-xs bg-white">
             <option value="video" ${m.type === 'video' ? 'selected' : ''}>🎬 คลิปวิดีโอ</option>
             <option value="slide" ${m.type === 'slide' ? 'selected' : ''}>📊 สไลด์</option>
             <option value="pdf" ${m.type === 'pdf' ? 'selected' : ''}>📄 PDF/ใบความรู้</option>
             <option value="worksheet" ${m.type === 'worksheet' ? 'selected' : ''}>📝 ใบงาน/ฟอร์ม</option>
             <option value="link" ${m.type === 'link' ? 'selected' : ''}>🔗 ลิงก์ทั่วไป</option>
           </select>
-          <input type="text" value="${escapeHtml(m.title || '')}" oninput="taskMediaDraft[${idx}].title = this.value" placeholder="ชื่อสื่อ..." class="col-span-4 px-2 py-1.5 rounded-lg border border-gray-200 text-xs">
-          <input type="url" value="${escapeHtml(m.url || '')}" oninput="taskMediaDraft[${idx}].url = this.value" placeholder="https://..." class="col-span-4 px-2 py-1.5 rounded-lg border border-gray-200 text-xs">
-          <button type="button" onclick="removeMediaInputRow(${idx})" class="col-span-1 text-red-500 hover:bg-red-50 rounded-lg py-1 text-xs font-bold">✕</button>
+          <input type="text" value="${escapeHtml(m.title || '')}" oninput="taskMediaDraft[${idx}].title = this.value" placeholder="ชื่อสื่อ..." class="sm:col-span-4 px-2.5 py-2 sm:py-1.5 rounded-lg border border-gray-200 text-xs">
+          <input type="url" value="${escapeHtml(m.url || '')}" oninput="taskMediaDraft[${idx}].url = this.value" placeholder="https://..." class="sm:col-span-4 px-2.5 py-2 sm:py-1.5 rounded-lg border border-gray-200 text-xs">
+          <button type="button" onclick="removeMediaInputRow(${idx})" class="sm:col-span-1 text-red-500 bg-red-50/70 sm:bg-transparent hover:bg-red-100 rounded-lg py-1.5 sm:py-1 text-xs font-bold">✕ <span class="sm:hidden">ลบสื่อนี้</span></button>
         </div>`).join('');
     }
 
