@@ -269,16 +269,11 @@
        VIEW 1: หน้าเข้าสู่ระบบ (เลือกโหมด นักเรียน / คุณครู)
        ========================================================= -->
   <section id="loginView" class="flex-1 flex flex-col items-center justify-center p-4">
-    <div class="max-w-lg w-full mb-3 flex items-center justify-between gap-2 bg-white/90 backdrop-blur-sm px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl shadow-sm border border-theme-soft">
+    <div class="max-w-lg w-full mb-3 flex items-center justify-between gap-2 bg-white/85 backdrop-blur-sm px-3.5 py-2 rounded-2xl shadow-sm border border-theme-soft">
       <span class="live-clock-display text-[11px] sm:text-xs font-semibold text-gray-700 whitespace-nowrap">🕒 --:--:--</span>
-      <div class="flex items-center gap-1.5">
-        <button type="button" onclick="toggleThemeEffects()" title="เปิด/ปิดเอฟเฟค" class="fx-toggle-btn px-2.5 py-1 rounded-xl bg-orange-50 hover:bg-orange-100 text-theme border border-theme-soft text-[11px] sm:text-xs font-semibold transition whitespace-nowrap">
-          ✨ <span class="hidden sm:inline">เอฟเฟค: เปิด</span>
-        </button>
-        <button type="button" onclick="toggleDarkMode()" title="สลับโหมดกลางวัน/กลางคืน" class="dark-toggle-btn px-2.5 py-1 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] sm:text-xs font-semibold transition whitespace-nowrap">
-          🌙 <span class="hidden sm:inline">กลางคืน</span>
-        </button>
-      </div>
+      <button type="button" onclick="openModal('displaySettingsModal')" class="px-3 py-1 rounded-xl bg-orange-50 hover:bg-orange-100 text-theme border border-theme-soft text-[11px] sm:text-xs font-semibold transition whitespace-nowrap">
+        ⚙️ ตั้งค่าการแสดงผล
+      </button>
     </div>
     <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-theme-soft overflow-hidden">
       <div class="bg-theme text-white p-6 text-center relative">
@@ -399,16 +394,12 @@
             <p id="stuWelcomeText" class="text-xs text-white/90">ห้องเรียนออนไลน์สำหรับนักเรียน</p>
           </div>
         </div>
-        <div class="flex items-center gap-1 sm:gap-2 flex-wrap">
-          <span class="live-clock-display px-2 py-1 rounded-full bg-white/15 text-[11px] font-medium whitespace-nowrap">🕒 --:--:--</span>
-          <button type="button" onclick="toggleThemeEffects()" title="เปิด/ปิดเอฟเฟค" class="fx-toggle-btn px-2.5 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium whitespace-nowrap">✨ <span class="hidden sm:inline">เอฟเฟค: เปิด</span></button>
-          <button type="button" onclick="toggleDarkMode()" title="กลางวัน/กลางคืน" class="dark-toggle-btn px-2.5 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium whitespace-nowrap">🌙 <span class="hidden sm:inline">กลางคืน</span></button>
-          <span id="teaSyncStatus" class="hidden xl:inline-block px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🟢 ซิงก์อัตโนมัติ</span>
-          <a id="openSheetBtn" href="#" target="_blank" class="hidden px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium items-center gap-1">📊 <span class="hidden md:inline">Sheet</span></a>
-          <button onclick="openModal('excelSyncGuideModal')" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">📖 <span class="hidden md:inline">วิธีซิงก์ชีต</span></button>
-          <button onclick="handleReimport()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">📥 <span class="hidden sm:inline">ซิงก์ชีต</span></button>
-          <button onclick="openSettingsModal()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">⚙️ <span class="hidden sm:inline">ตั้งค่า</span></button>
-          <button onclick="logout()" class="px-3 py-1 sm:py-1.5 rounded-xl bg-white text-theme font-semibold text-[11px] sm:text-xs shadow">🚪 <span class="hidden sm:inline">ออกจากระบบ</span></button>
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <span class="live-clock-display px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium whitespace-nowrap">🕒 --:--:--</span>
+          <span id="stuSyncStatus" class="hidden md:inline-block px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🟢 ซิงก์อัตโนมัติ</span>
+          <button onclick="syncStudentNow(false)" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">🔄 <span class="hidden sm:inline">ซิงก์ทันที</span></button>
+          <button onclick="openStudentSettingsModal()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">⚙️ <span class="hidden sm:inline">ตั้งค่า</span></button>
+          <button onclick="logout()" class="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-white text-theme font-semibold text-[11px] sm:text-xs shadow">🚪 <span class="hidden sm:inline">ออกจากระบบ</span></button>
         </div>
       </div>
     </header>
@@ -556,14 +547,13 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-1 sm:gap-2 flex-wrap">
-          <span class="live-clock-display px-2 py-1 rounded-full bg-white/15 text-[11px] font-medium whitespace-nowrap">🕒 --:--:--</span>
-          <button type="button" onclick="toggleThemeEffects()" title="เปิด/ปิดเอฟเฟค" class="fx-toggle-btn px-2.5 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium whitespace-nowrap">✨ <span class="hidden sm:inline">เอฟเฟค: เปิด</span></button>
-          <button type="button" onclick="toggleDarkMode()" title="กลางวัน/กลางคืน" class="dark-toggle-btn px-2.5 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium whitespace-nowrap">🌙 <span class="hidden sm:inline">กลางคืน</span></button>
-          <span id="stuSyncStatus" class="hidden md:inline-block px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🟢 ซิงก์อัตโนมัติ</span>
-          <button onclick="openStudentAvatarModal()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">🖼️ <span class="hidden sm:inline">รูปโปรไฟล์</span></button>
-          <button onclick="openStudentChangePassModal()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">🔑 <span class="hidden sm:inline">เปลี่ยนรหัสผ่าน</span></button>
-          <button onclick="syncStudentNow(false)" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">🔄 <span class="hidden sm:inline">ซิงก์ทันที</span></button>
+       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <span class="live-clock-display px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium whitespace-nowrap">🕒 --:--:--</span>
+          <span id="teaSyncStatus" class="hidden xl:inline-block px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium">🟢 ซิงก์อัตโนมัติ</span>
+          <a id="openSheetBtn" href="#" target="_blank" class="hidden px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium items-center gap-1">📊 <span class="hidden md:inline">Sheet</span></a>
+          <button onclick="openModal('excelSyncGuideModal')" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">📖 <span class="hidden md:inline">วิธีซิงก์ชีต</span></button>
+          <button onclick="handleReimport()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">📥 <span class="hidden sm:inline">ซิงก์ชีต</span></button>
+          <button onclick="openSettingsModal()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] sm:text-xs font-medium">⚙️ <span class="hidden sm:inline">ตั้งค่า</span></button>
           <button onclick="logout()" class="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-white text-theme font-semibold text-[11px] sm:text-xs shadow">🚪 <span class="hidden sm:inline">ออกจากระบบ</span></button>
         </div>
       </div>
@@ -874,32 +864,73 @@
     </div>
   </div>
 
-  <!-- Modal 3: นักเรียนเปลี่ยนรหัสผ่านของตนเอง -->
-  <div id="studentChangePassModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <!-- Modal 3: ตั้งค่าสำหรับนักเรียน (โหมดกลางคืน / เอฟเฟค / รูปโปรไฟล์ / เปลี่ยนรหัสผ่าน) -->
+  <div id="studentSettingsModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
       <div class="bg-theme text-white px-6 py-4 flex items-center justify-between">
-        <h3 class="text-base font-bold">🔑 เปลี่ยนรหัสผ่านของฉัน</h3>
-        <button onclick="closeModal('studentChangePassModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+        <h3 class="text-base font-bold">⚙️ ตั้งค่าห้องเรียนของฉัน</h3>
+        <button onclick="closeModal('studentSettingsModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
       </div>
-      <form onsubmit="handleStudentChangePass(event)" class="p-5 space-y-3.5">
-        <div>
-          <label class="block text-xs text-gray-600 mb-1">รหัสผ่านเดิม *</label>
-          <input id="stuOldPass" type="password" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm">
+      <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <!-- ส่วนที่ 1: โหมดกลางคืน & เอฟเฟค -->
+        <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200 space-y-2.5">
+          <p class="text-xs font-bold text-gray-700">🖥️ การแสดงผลบนอุปกรณ์นี้</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="toggleDarkMode()" class="dark-toggle-btn py-2 px-3 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-xs font-semibold text-gray-700 transition">
+              🌙 โหมดกลางคืน
+            </button>
+            <button type="button" onclick="toggleThemeEffects()" class="fx-toggle-btn py-2 px-3 rounded-xl bg-white border border-gray-200 hover:bg-orange-50 text-xs font-semibold text-theme transition">
+              ✨ เอฟเฟค: เปิด
+            </button>
+          </div>
+          <button type="button" onclick="closeModal('studentSettingsModal'); openStudentAvatarModal();"
+            class="w-full py-2 px-3 rounded-xl bg-theme-light text-theme border border-theme-soft text-xs font-semibold hover:opacity-90 transition">
+            🖼️ เปลี่ยนรูปโปรไฟล์ของฉัน
+          </button>
         </div>
-        <div>
-          <label class="block text-xs text-gray-600 mb-1">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร) *</label>
-          <input id="stuNewPass1" type="password" minlength="4" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm">
+
+        <!-- ส่วนที่ 2: เปลี่ยนรหัสผ่านส่วนตัว -->
+        <form onsubmit="handleStudentChangePass(event)" class="p-3.5 rounded-2xl bg-orange-50/60 border border-theme-soft space-y-3">
+          <p class="text-xs font-bold text-gray-700">🔑 เปลี่ยนรหัสผ่านส่วนตัว</p>
+          <div>
+            <label class="block text-xs text-gray-600 mb-1">รหัสผ่านเดิม *</label>
+            <input id="stuOldPass" type="password" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-600 mb-1">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร) *</label>
+            <input id="stuNewPass1" type="password" minlength="4" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-600 mb-1">ยืนยันรหัสผ่านใหม่อีกครั้ง *</label>
+            <input id="stuNewPass2" type="password" minlength="4" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white">
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal('studentSettingsModal')" class="px-4 py-2 rounded-xl border bg-white text-gray-600 text-xs font-semibold">ปิด</button>
+            <button type="submit" class="px-5 py-2 rounded-xl btn-theme text-xs font-semibold shadow">💾 บันทึกรหัสผ่านใหม่</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: ตั้งค่าการแสดงผลหน้าเข้าสู่ระบบ -->
+  <div id="displaySettingsModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden">
+      <div class="bg-theme text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-sm font-bold">⚙️ ตั้งค่าการแสดงผล</h3>
+        <button onclick="closeModal('displaySettingsModal')" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <button type="button" onclick="toggleDarkMode()" class="dark-toggle-btn w-full py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 transition">
+          🌙 โหมดกลางคืน
+        </button>
+        <button type="button" onclick="toggleThemeEffects()" class="fx-toggle-btn w-full py-2.5 px-4 rounded-xl bg-orange-50 hover:bg-orange-100 text-theme border border-theme-soft text-xs font-semibold transition">
+          ✨ เอฟเฟค: เปิด
+        </button>
+        <div class="pt-2 text-right">
+          <button type="button" onclick="closeModal('displaySettingsModal')" class="px-5 py-2 rounded-xl btn-theme text-xs font-semibold">ตกลง</button>
         </div>
-        <div>
-          <label class="block text-xs text-gray-600 mb-1">ยืนยันรหัสผ่านใหม่อีกครั้ง *</label>
-          <input id="stuNewPass2" type="password" minlength="4" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm">
-        </div>
-        
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('studentChangePassModal')" class="px-4 py-2 rounded-xl border text-gray-600 text-sm">ยกเลิก</button>
-          <button type="submit" class="px-5 py-2 rounded-xl btn-theme text-sm font-semibold shadow">💾 บันทึกรหัสผ่านใหม่</button>
-        </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -1057,6 +1088,17 @@
         <button onclick="closeModal('settingsModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
       </div>
       <form onsubmit="handleSaveSettings(event)" class="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
+        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200 space-y-2">
+       <p class="text-xs font-bold text-gray-700">🖥️ การแสดงผลและเอฟเฟคบนอุปกรณ์นี้</p>
+       <div class="grid grid-cols-2 gap-2">
+         <button type="button" onclick="toggleDarkMode()" class="dark-toggle-btn py-2 px-3 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-xs font-semibold text-gray-700 transition">
+           🌙 โหมดกลางคืน
+         </button>
+         <button type="button" onclick="toggleThemeEffects()" class="fx-toggle-btn py-2 px-3 rounded-xl bg-white border border-gray-200 hover:bg-orange-50 text-xs font-semibold text-theme transition">
+           ✨ เอฟเฟค: เปิด
+         </button>
+       </div>
+     </div>
         <div><label class="block text-xs text-gray-600 mb-1">ชื่อระบบ</label><input id="setSystemName" type="text" required class="w-full px-3 py-2 rounded-xl border text-sm"></div>
         <div><label class="block text-xs text-gray-600 mb-1">คำอธิบาย / ภาคเรียน</label><input id="setSubtitle" type="text" class="w-full px-3 py-2 rounded-xl border text-sm"></div>
         <div><label class="block text-xs text-gray-600 mb-1">ชื่อผู้พัฒนาระบบ</label><input id="setDeveloper" type="text" required class="w-full px-3 py-2 rounded-xl border text-sm"></div>
@@ -1455,7 +1497,7 @@
     }
 
     function isAnyModalOpen() {
-   const modals = ['studentModal', 'passwordManagerModal', 'studentChangePassModal', 'studentAvatarModal', 'assignmentModal', 'reportModal', 'settingsModal', 'addCourseModal', 'excelSyncGuideModal', 'registerTeacherModal'];
+   const modals = ['studentModal', 'passwordManagerModal', 'studentSettingsModal', 'displaySettingsModal', 'studentAvatarModal', 'assignmentModal', 'reportModal', 'settingsModal', 'addCourseModal', 'excelSyncGuideModal', 'registerTeacherModal'];
    return modals.some(id => {
      const el = document.getElementById(id);
      return el && !el.classList.contains('hidden');
@@ -1619,43 +1661,39 @@
     let isDarkMode = localStorage.getItem('sc_dark_mode') === 'true';
  let fxEnabled = localStorage.getItem('sc_fx_enabled') !== 'false';
 
- function applyDarkModePreference() {
-      localStorage.setItem('sc_dark_mode', isDarkMode ? 'true' : 'false');
-      document.body.classList.toggle('dark-mode', isDarkMode);
-      const preset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
-      document.body.style.backgroundColor = isDarkMode ? '#0F172A' : (preset.bg || '#FFF7ED');
-      document.querySelectorAll('.dark-toggle-btn').forEach(btn => {
-        btn.innerHTML = isDarkMode
-          ? '☀️ <span class="hidden sm:inline">กลางวัน</span>'
-          : '🌙 <span class="hidden sm:inline">กลางคืน</span>';
-      });
-    }
+function applyDarkModePreference() {
+   localStorage.setItem('sc_dark_mode', isDarkMode ? 'true' : 'false');
+   document.body.classList.toggle('dark-mode', isDarkMode);
+   const preset = THEME_PRESETS[activeThemePreset] || THEME_PRESETS.cat;
+   document.body.style.backgroundColor = isDarkMode ? '#0F172A' : (preset.bg || '#FFF7ED');
+   document.querySelectorAll('.dark-toggle-btn').forEach(btn => {
+     btn.textContent = isDarkMode ? '☀️ โหมดกลางวัน' : '🌙 โหมดกลางคืน';
+   });
+ }
 
-    function toggleDarkMode() {
-      isDarkMode = !isDarkMode;
-      applyDarkModePreference();
-    }
+ function toggleDarkMode() {
+   isDarkMode = !isDarkMode;
+   applyDarkModePreference();
+ }
 
-    function applyFxPreference() {
-      localStorage.setItem('sc_fx_enabled', fxEnabled ? 'true' : 'false');
-      const layer = document.getElementById('themeFxLayer');
-      if (layer) {
-        if (!fxEnabled) {
-          layer.style.display = 'none';
-          layer.innerHTML = '';
-          renderedFxKey = '';
-        } else {
-          layer.style.display = 'block';
-          renderedFxKey = '';
-          renderThemeEffects(activeThemePreset);
-        }
-      }
-      document.querySelectorAll('.fx-toggle-btn').forEach(btn => {
-        btn.innerHTML = fxEnabled
-          ? '✨ <span class="hidden sm:inline">เอฟเฟค: เปิด</span>'
-          : '🚫 <span class="hidden sm:inline">เอฟเฟค: ปิด</span>';
-      });
-    }
+ function applyFxPreference() {
+   localStorage.setItem('sc_fx_enabled', fxEnabled ? 'true' : 'false');
+   const layer = document.getElementById('themeFxLayer');
+   if (layer) {
+     if (!fxEnabled) {
+       layer.style.display = 'none';
+       layer.innerHTML = '';
+       renderedFxKey = '';
+     } else {
+       layer.style.display = 'block';
+       renderedFxKey = '';
+       renderThemeEffects(activeThemePreset);
+     }
+   }
+   document.querySelectorAll('.fx-toggle-btn').forEach(btn => {
+     btn.textContent = fxEnabled ? '✨ เอฟเฟค: เปิด' : '🚫 เอฟเฟค: ปิด';
+   });
+ }
 
     function toggleThemeEffects() {
       fxEnabled = !fxEnabled;
@@ -2313,23 +2351,23 @@ function confirmDeleteCourse(courseId) {
         .studentLogin(activeTeacherId, studentState.profile.room, studentState.profile.id, studentSessionPass, false);
     }
 
-    function openStudentChangePassModal() {
-      document.getElementById('stuOldPass').value = '';
-      document.getElementById('stuNewPass1').value = '';
-      document.getElementById('stuNewPass2').value = '';
-      openModal('studentChangePassModal');
-    }
+    function openStudentSettingsModal() {
+   document.getElementById('stuOldPass').value = '';
+   document.getElementById('stuNewPass1').value = '';
+   document.getElementById('stuNewPass2').value = '';
+   openModal('studentSettingsModal');
+ }
 
-    function handleStudentChangePass(e) {
-      e.preventDefault();
-      const oldP = document.getElementById('stuOldPass').value.trim();
-      const p1 = document.getElementById('stuNewPass1').value.trim();
-      const p2 = document.getElementById('stuNewPass2').value.trim();
-      if (p1 !== p2) {
-        Swal.fire('รหัสผ่านไม่ตรงกัน', 'กรุณากรอกรหัสผ่านใหม่ทั้ง 2 ช่องให้ตรงกัน', 'warning');
-        return;
-      }
-      closeModal('studentChangePassModal');
+ function handleStudentChangePass(e) {
+   e.preventDefault();
+   const oldP = document.getElementById('stuOldPass').value.trim();
+   const p1 = document.getElementById('stuNewPass1').value.trim();
+   const p2 = document.getElementById('stuNewPass2').value.trim();
+   if (p1 !== p2) {
+     Swal.fire('รหัสผ่านไม่ตรงกัน', 'กรุณากรอกรหัสผ่านใหม่ทั้ง 2 ช่องให้ตรงกัน', 'warning');
+     return;
+   }
+   closeModal('studentSettingsModal');
       showLoading(true, 'กำลังบันทึกรหัสผ่านใหม่...');
       google.script.run
         .withSuccessHandler(function() {
