@@ -294,7 +294,15 @@
      <!-- Form: Student Login & First-Time Password Creation -->
       <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" class="p-5 pt-3 space-y-4">
         <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">0. เลือกคุณครูผู้สอน *</label>
+          <label class="block text-xs font-medium text-gray-600 mb-1">🏫 เลือกโรงเรียน / สถานศึกษา *</label>
+          <select id="loginStudentSchool" required onchange="onSelectPortalSchool(this.value)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white focus:ring-2 focus:ring-orange-300 focus:outline-none">
+            <option value="">-- กำลังโหลดรายชื่อโรงเรียน --</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">👩‍🏫 เลือกคุณครูผู้สอน *</label>
           <select id="loginStudentTeacher" required onchange="onSelectPortalTeacher(this.value)"
             class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white focus:ring-2 focus:ring-orange-300 focus:outline-none">
             <option value="">-- กำลังโหลดรายชื่อคุณครู --</option>
@@ -352,6 +360,13 @@
 
       <!-- Form: Teacher Login & Switch Teacher -->
       <form id="teacherLoginForm" onsubmit="handleTeacherLogin(event)" class="hidden p-5 pt-3 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">🏫 เลือกโรงเรียน / สถานศึกษา *</label>
+          <select id="loginTeacherSchool" required onchange="onSelectPortalSchool(this.value)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white focus:ring-2 focus:ring-orange-300 focus:outline-none">
+            <option value="">-- กำลังโหลดรายชื่อโรงเรียน --</option>
+          </select>
+        </div>
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">1. เลือกบัญชีคุณครูผู้สอน *</label>
           <select id="loginTeacherSelect" required onchange="onSelectPortalTeacher(this.value)"
@@ -1098,6 +1113,10 @@
            ✨ เอฟเฟค: เปิด
          </button>
        </div>
+       <div>
+          <label class="block text-xs text-gray-600 mb-1">ชื่อโรงเรียน / สถานศึกษา</label>
+          <input id="setSchoolName" type="text" list="regSchoolList" placeholder="เช่น โรงเรียนตัวอย่างวิทยา" class="w-full px-3 py-2 rounded-xl border text-sm">
+        </div>
      </div>
         <div><label class="block text-xs text-gray-600 mb-1">ชื่อระบบ</label><input id="setSystemName" type="text" required class="w-full px-3 py-2 rounded-xl border text-sm"></div>
         <div><label class="block text-xs text-gray-600 mb-1">คำอธิบาย / ภาคเรียน</label><input id="setSubtitle" type="text" class="w-full px-3 py-2 rounded-xl border text-sm"></div>
@@ -1169,6 +1188,13 @@
       <form onsubmit="handleRegisterTeacher(event)" class="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
         <div class="p-3 rounded-2xl bg-orange-50 border border-orange-200 text-xs text-orange-800">
           ✨ ข้อมูลห้องเรียน นักเรียน และคะแนนของคุณครูแต่ละท่านจะแยกคนละไฟล์ Google Sheets อัตโนมัติ ไม่ปะปนกันครับ
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">ชื่อโรงเรียน / สถานศึกษา *</label>
+          <input id="regSchoolName" type="text" list="regSchoolList" required placeholder="เลือกจากรายการ หรือพิมพ์ชื่อโรงเรียนใหม่"
+            class="w-full px-3 py-2 rounded-xl border text-sm">
+          <datalist id="regSchoolList"></datalist>
+          <p class="text-[11px] text-gray-400 mt-1">หากโรงเรียนของคุณมีในรายการแล้ว ให้เลือกชื่อให้ตรงกันเพื่อให้อยู่กลุ่มเดียวกัน</p>
         </div>
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">รหัสผู้ใช้ครู (ภาษาอังกฤษพิมพ์เล็ก/ตัวเลข) *</label>
@@ -1437,8 +1463,86 @@
   <script>
 // ---------- ตัวแปรสถานะหลักและค่าคงที่ของระบบ ----------
     let activeRole = 'login';
-    let activeTeacherId = '';   // 👈 เพิ่มบรรทัดที่ 1
-    let teachersList = [];      // 👈 เพิ่มบรรทัดที่ 2
+   const DEFAULT_SCHOOL_NAME = 'โรงเรียนหลัก'; // 👈 เปลี่ยนเป็นชื่อโรงเรียนของคุณครูสำหรับบัญชีที่สมัครไว้เดิม
+    let activeSchool = '';
+    let activeTeacherId = '';
+    let teachersList = [];
+
+    function parseSchoolTeacher(rawName) {
+      const str = String(rawName || '').trim();
+      const idx = str.indexOf('|');
+      if (idx !== -1) {
+        return {
+          school: str.substring(0, idx).trim() || DEFAULT_SCHOOL_NAME,
+          name: str.substring(idx + 1).trim() || str
+        };
+      }
+      return { school: DEFAULT_SCHOOL_NAME, name: str };
+    }
+
+    function normalizeTeachersList(rawList) {
+      return (rawList || []).map(t => {
+        const parsed = parseSchoolTeacher(t.teacherName);
+        return Object.assign({}, t, {
+          schoolName: parsed.school,
+          displayName: parsed.name
+        });
+      });
+    }
+
+    function getUniqueSchools() {
+      const counts = {};
+      teachersList.forEach(t => {
+        counts[t.schoolName] = (counts[t.schoolName] || 0) + 1;
+      });
+      const names = Object.keys(counts).sort((a, b) => {
+        if (a === DEFAULT_SCHOOL_NAME) return -1;
+        if (b === DEFAULT_SCHOOL_NAME) return 1;
+        return a.localeCompare(b, 'th');
+      });
+      return names.map(name => ({ name: name, count: counts[name] }));
+    }
+
+    function renderSchoolAndTeacherDropdowns(targetSchool, targetTeacherId) {
+      const schools = getUniqueSchools();
+      if (!schools.length) return '';
+
+      const schoolObj = schools.find(s => s.name === targetSchool) || schools[0];
+      activeSchool = schoolObj.name;
+
+      const schoolOpts = schools.map(s =>
+        '<option value="' + escapeHtml(s.name) + '">🏫 ' + escapeHtml(s.name) + ' (' + s.count + ' ท่าน)</option>'
+      ).join('');
+      document.getElementById('loginStudentSchool').innerHTML = schoolOpts;
+      document.getElementById('loginTeacherSchool').innerHTML = schoolOpts;
+      document.getElementById('loginStudentSchool').value = activeSchool;
+      document.getElementById('loginTeacherSchool').value = activeSchool;
+
+      const datalist = document.getElementById('regSchoolList');
+      if (datalist) {
+        datalist.innerHTML = schools.map(s => '<option value="' + escapeHtml(s.name) + '"></option>').join('');
+      }
+
+      const schoolTeachers = teachersList.filter(t => t.schoolName === activeSchool);
+      const matchedTeacher = schoolTeachers.find(t => t.teacherId === targetTeacherId) || schoolTeachers[0];
+      activeTeacherId = matchedTeacher ? matchedTeacher.teacherId : '';
+
+      const teacherOpts = schoolTeachers.map(t =>
+        '<option value="' + escapeHtml(t.teacherId) + '">👩‍🏫 ' + escapeHtml(t.displayName) + ' (' + escapeHtml(t.teacherId) + ')</option>'
+      ).join('');
+      document.getElementById('loginStudentTeacher').innerHTML = teacherOpts;
+      document.getElementById('loginTeacherSelect').innerHTML = teacherOpts;
+      document.getElementById('loginStudentTeacher').value = activeTeacherId;
+      document.getElementById('loginTeacherSelect').value = activeTeacherId;
+
+      return activeTeacherId;
+    }
+
+    function onSelectPortalSchool(schoolName) {
+      if (!schoolName) return;
+      const tid = renderSchoolAndTeacherDropdowns(schoolName, '');
+      if (tid) loadTeacherPortalData(tid);
+    }
     let portalData = { settings: {}, rooms: [], courses: [], roster: [] };
     let selectedLoginStudent = null;
 
@@ -1872,7 +1976,7 @@ function renderStudentAvatar() {
 
       const sysName = s.system_name || 'Smart Classroom - ห้องเรียนอัจฉริยะ';
       const sub = s.subtitle || '';
-      const dev = s.developer_name || 'คุณครูใหม่';
+      const dev = parseSchoolTeacher(s.developer_name || 'คุณครูใหม่').name;
       document.title = sysName;
 
       ['loginSystemName', 'stuSystemName', 'teaSystemName', 'reportSystemTitle'].forEach(id => {
@@ -1931,42 +2035,47 @@ function renderStudentAvatar() {
      }
    }
 
-   const urlParamTeacher = new URLSearchParams(window.location.search).get('teacher') || '';
+   const params = new URLSearchParams(window.location.search);
+   const urlParamTeacher = params.get('teacher') || '';
+   const urlParamSchool = params.get('school') || '';
    const targetTid = preferredTeacherId || activeTeacherId || urlParamTeacher;
 
    showLoading(true, 'กำลังเชื่อมต่อระบบห้องเรียนอัจฉริยะ...');
    google.script.run
      .withSuccessHandler(function(tRes) {
-       teachersList = (tRes && tRes.teachers) ? tRes.teachers : [];
+       teachersList = normalizeTeachersList(tRes && tRes.teachers);
        if (!teachersList.length) {
          showLoading(false);
          return;
        }
-       const matched = teachersList.find(t => t.teacherId === targetTid) || teachersList[0];
-       activeTeacherId = matched.teacherId;
+       const matchedByTid = targetTid ? teachersList.find(t => t.teacherId === targetTid) : null;
+       let initSchool = '';
+       let initTid = '';
+       if (matchedByTid) {
+         initSchool = matchedByTid.schoolName;
+         initTid = matchedByTid.teacherId;
+       } else if (urlParamSchool) {
+         const matchedBySchool = teachersList.find(t => t.schoolName === urlParamSchool);
+         initSchool = matchedBySchool ? matchedBySchool.schoolName : teachersList[0].schoolName;
+       } else {
+         initSchool = activeSchool || teachersList[0].schoolName;
+       }
 
-       const opts = teachersList.map(t =>
-         '<option value="' + escapeHtml(t.teacherId) + '">👩‍🏫 ' + escapeHtml(t.teacherName) + ' (' + escapeHtml(t.teacherId) + ')</option>'
-       ).join('');
-       document.getElementById('loginStudentTeacher').innerHTML = opts;
-       document.getElementById('loginTeacherSelect').innerHTML = opts;
-       document.getElementById('loginStudentTeacher').value = activeTeacherId;
-       document.getElementById('loginTeacherSelect').value = activeTeacherId;
-
-       loadTeacherPortalData(activeTeacherId);
+       const finalTid = renderSchoolAndTeacherDropdowns(initSchool, initTid);
+       if (finalTid) loadTeacherPortalData(finalTid);
      })
      .withFailureHandler(function(err) {
        showLoading(false);
        Swal.fire('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้', 'error');
      })
      .getPublicTeachers();
- }
+   }
 
  function restoreSavedSession(saved) {
    showLoading(true, 'กำลังเข้าสู่ห้องเรียนอัตโนมัติ...');
    google.script.run
      .withSuccessHandler(function(tRes) {
-       teachersList = (tRes && tRes.teachers) ? tRes.teachers : [];
+       teachersList = normalizeTeachersList(tRes && tRes.teachers);
        activeTeacherId = saved.teacherId;
 
        if (saved.role === 'teacher') {
@@ -2055,21 +2164,28 @@ function renderStudentAvatar() {
 
     function handleRegisterTeacher(e) {
       e.preventDefault();
+      const schoolName = document.getElementById('regSchoolName').value.trim().replace(/\|/g, '-');
+      const pureName = document.getElementById('regTeacherName').value.trim().replace(/\|/g, '-');
       const payload = {
         teacherId: document.getElementById('regTeacherId').value.trim().toLowerCase(),
-        teacherName: document.getElementById('regTeacherName').value.trim(),
+        teacherName: schoolName + ' | ' + pureName,
         pin: document.getElementById('regTeacherPin').value.trim(),
         sourceSheetUrl: document.getElementById('regSourceSheetUrl').value.trim()
       };
       closeModal('registerTeacherModal');
-      showLoading(true, 'กำลังสร้างฐานข้อมูลส่วนตัวให้คุณครู ' + payload.teacherName + '...');
+      showLoading(true, 'กำลังสร้างฐานข้อมูลส่วนตัวให้คุณครู ' + pureName + '...');
       google.script.run
         .withSuccessHandler(function(res) {
           showLoading(false);
+          const baseUrl = window.location.origin + window.location.pathname;
           Swal.fire({
             icon: 'success',
             title: 'สร้างบัญชีคุณครูสำเร็จ! 🎉',
-            html: 'บัญชี <strong>' + escapeHtml(res.teacherName) + '</strong> พร้อมใช้งานแล้ว<br><span class="text-xs text-gray-500">ลิงก์ตรงสำหรับนักเรียนของคุณ: ?teacher=' + escapeHtml(res.teacherId) + '</span>'
+            html: 'บัญชี <strong>' + escapeHtml(pureName) + '</strong> (' + escapeHtml(schoolName) + ') พร้อมใช้งานแล้ว' +
+              '<div class="mt-3 text-left text-xs bg-orange-50 border border-orange-200 rounded-xl p-2.5 space-y-1.5">' +
+              '<div>🏫 <strong>ลิงก์เฉพาะโรงเรียน:</strong><br><code class="break-all text-theme">' + escapeHtml(baseUrl + '?school=' + encodeURIComponent(schoolName)) + '</code></div>' +
+              '<div>👩‍🏫 <strong>ลิงก์ตรงของคุณครู:</strong><br><code class="break-all text-theme">' + escapeHtml(baseUrl + '?teacher=' + encodeURIComponent(res.teacherId)) + '</code></div>' +
+              '</div>'
           });
           initPortal(res.teacherId);
         })
@@ -3426,7 +3542,10 @@ function confirmDeleteCourse(courseId) {
       const color = /^#[0-9A-Fa-f]{6}$/.test(s.theme_color) ? s.theme_color : THEME_PRESETS[presetKey].color;
       document.getElementById('setSystemName').value = s.system_name || '';
       document.getElementById('setSubtitle').value = s.subtitle || '';
-      document.getElementById('setDeveloper').value = s.developer_name || '';
+      const curTeacher = teachersList.find(x => x.teacherId === activeTeacherId);
+      const parsedDev = parseSchoolTeacher(s.developer_name || '');
+      document.getElementById('setSchoolName').value = (curTeacher && curTeacher.schoolName) ? curTeacher.schoolName : parsedDev.school;
+      document.getElementById('setDeveloper').value = parsedDev.name || '';
       document.getElementById('setTeacherPin').value = s.teacher_pin || teacherPin;
       selectThemePreset(presetKey);
       document.getElementById('setColorPicker').value = color;
@@ -3443,10 +3562,14 @@ function confirmDeleteCourse(courseId) {
     function handleSaveSettings(e) {
       e.preventDefault();
       const newPin = document.getElementById('setTeacherPin').value.trim();
+      const schoolInput = (document.getElementById('setSchoolName').value || '').trim().replace(/\|/g, '-');
+      const devInput = document.getElementById('setDeveloper').value.trim().replace(/\|/g, '-');
+      const combinedDev = schoolInput ? (schoolInput + ' | ' + devInput) : devInput;
+
       const newSettings = {
         system_name: document.getElementById('setSystemName').value.trim(),
         subtitle: document.getElementById('setSubtitle').value.trim(),
-        developer_name: document.getElementById('setDeveloper').value.trim(),
+        developer_name: combinedDev,
         teacher_pin: newPin,
         theme_preset: document.getElementById('setThemePreset').value || 'cat',
         theme_color: document.getElementById('setColorHex').value.trim() || '#F97316',
@@ -3456,19 +3579,23 @@ function confirmDeleteCourse(courseId) {
       showLoading(true, 'กำลังบันทึกธีมและการตั้งค่า...');
       google.script.run
         .withSuccessHandler(function(res) {
-        teacherState.settings = res.settings;
-        teacherPin = res.settings.teacher_pin || newPin;
-        updateSavedSessionCreds({ pin: teacherPin });
-        // 👇 แทรก 4 บรรทัดนี้ต่อจากบรรทัดที่ 2907
-        if (newSettings.developer_name) {
-          const t = teachersList.find(x => x.teacherId === activeTeacherId);
-          if (t) t.teacherName = newSettings.developer_name;
-        }
-        applyBranding(res.settings);
-        updateSyncBadge('teacher');
-        showLoading(false);
-        Swal.fire({ icon: 'success', title: 'เปลี่ยนธีมเรียบร้อยแล้ว! ✨', timer: 1300, showConfirmButton: false });
-      })
+          teacherState.settings = res.settings;
+          teacherPin = res.settings.teacher_pin || newPin;
+          updateSavedSessionCreds({ pin: teacherPin });
+          if (newSettings.developer_name) {
+            const t = teachersList.find(x => x.teacherId === activeTeacherId);
+            if (t) {
+              t.teacherName = newSettings.developer_name;
+              const parsed = parseSchoolTeacher(t.teacherName);
+              t.schoolName = parsed.school;
+              t.displayName = parsed.name;
+            }
+          }
+          applyBranding(res.settings);
+          updateSyncBadge('teacher');
+          showLoading(false);
+          Swal.fire({ icon: 'success', title: 'เปลี่ยนธีมเรียบร้อยแล้ว! ✨', timer: 1300, showConfirmButton: false });
+        })
         .withFailureHandler(function(err) { showLoading(false); Swal.fire('ผิดพลาด', err.message, 'error'); })
         .saveSettings(activeTeacherId, teacherPin, newSettings);
     }
