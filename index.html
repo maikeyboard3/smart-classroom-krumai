@@ -1085,7 +1085,7 @@
           <p id="repCatNote" class="text-xs text-gray-700">-</p>
         </div>
         <div class="flex items-center justify-between pt-2 border-t text-xs text-gray-500">
-          <span>ครูผู้สอน: <strong class="devNameLabel text-gray-700">คุณครูใหม่</strong></span>
+          <span>ครูผู้สอน: <strong class="teacherNameLabel text-gray-700">คุณครูใหม่</strong></span>
           <div class="flex gap-2 no-print">
             <button onclick="printElement('teacherPrintableReport')" class="px-4 py-2 rounded-xl btn-theme text-xs font-semibold">🖨️ พิมพ์</button>
             <button onclick="closeModal('reportModal')" class="px-3.5 py-2 rounded-xl border text-gray-600 text-xs">ปิด</button>
@@ -1120,7 +1120,7 @@
      </div>
         <div><label class="block text-xs text-gray-600 mb-1">ชื่อระบบ</label><input id="setSystemName" type="text" required class="w-full px-3 py-2 rounded-xl border text-sm"></div>
         <div><label class="block text-xs text-gray-600 mb-1">คำอธิบาย / ภาคเรียน</label><input id="setSubtitle" type="text" class="w-full px-3 py-2 rounded-xl border text-sm"></div>
-        <div><label class="block text-xs text-gray-600 mb-1">ชื่อผู้พัฒนาระบบ</label><input id="setDeveloper" type="text" required class="w-full px-3 py-2 rounded-xl border text-sm"></div>
+        <div><label class="block text-xs text-gray-600 mb-1">ชื่อ-นามสกุลคุณครูผู้สอน</label><input id="setDeveloper" type="text" required class="w-full px-3 py-2 rounded-xl border text-sm"></div>
         <div>
           <label class="block text-xs text-gray-600 mb-1">รหัสผ่านคุณครู (PIN)</label>
           <input id="setTeacherPin" type="text" required class="w-full px-3 py-2 rounded-xl border text-sm font-mono">
@@ -1958,6 +1958,8 @@ function renderStudentAvatar() {
       }
     }
 
+    const SYSTEM_DEVELOPER_NAME = 'ครูใหม่ KSW';
+
     function applyBranding(s) {
       s = s || {};
       const presetKey = THEME_PRESETS[s.theme_preset] ? s.theme_preset : 'cat';
@@ -1976,7 +1978,7 @@ function renderStudentAvatar() {
 
       const sysName = s.system_name || 'Smart Classroom - ห้องเรียนอัจฉริยะ';
       const sub = s.subtitle || '';
-      const dev = parseSchoolTeacher(s.developer_name || 'คุณครูใหม่').name;
+      const teacherDisplayName = parseSchoolTeacher(s.developer_name || 'คุณครูใหม่').name;
       document.title = sysName;
 
       ['loginSystemName', 'stuSystemName', 'teaSystemName', 'reportSystemTitle'].forEach(id => {
@@ -1985,8 +1987,10 @@ function renderStudentAvatar() {
       ['loginSubtitle', 'teaSubtitle'].forEach(id => {
         const el = document.getElementById(id); if (el) el.textContent = sub;
       });
-      document.getElementById('loginDevName').textContent = dev;
-      document.querySelectorAll('.devNameLabel').forEach(el => el.textContent = dev);
+      const loginDevEl = document.getElementById('loginDevName');
+      if (loginDevEl) loginDevEl.textContent = SYSTEM_DEVELOPER_NAME;
+      document.querySelectorAll('.devNameLabel').forEach(el => el.textContent = SYSTEM_DEVELOPER_NAME);
+      document.querySelectorAll('.teacherNameLabel').forEach(el => el.textContent = teacherDisplayName);
       document.querySelectorAll('.sysNameLabel').forEach(el => el.textContent = sysName);
 
       // อัปเดตไอคอนและหัวข้อมาสคอตตามธีม
