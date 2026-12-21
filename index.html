@@ -760,11 +760,14 @@ body.dark-mode thead .sticky-name-col {
       <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
 
       <aside id="courseSidebar" class="fixed lg:sticky top-0 lg:top-20 left-0 h-full lg:h-auto w-72 shrink-0 bg-white rounded-none lg:rounded-3xl shadow-xl lg:shadow-sm border border-theme-soft p-4 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 overflow-y-auto max-h-screen lg:max-h-[calc(100vh-105px)]">
-        <div class="flex items-center justify-between mb-3 pb-2 border-b border-theme-soft">
-          <h2 class="text-sm font-bold text-gray-800">📚 ห้องเรียน / รายวิชา</h2>
-          <div class="flex items-center gap-1">
-            <button onclick="openModal('addCourseModal')" class="px-2 py-1 rounded-lg bg-theme-light text-theme text-[11px] font-bold hover:opacity-80">➕ เพิ่มห้อง</button>
-            <button onclick="toggleMobileSidebar()" class="lg:hidden text-gray-400 text-xl ml-1">&times;</button>
+        <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-theme-soft">
+          <h2 class="text-sm font-bold text-gray-800 truncate">📚 ห้องเรียน / รายวิชา</h2>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openModal('addCourseModal')" class="px-2.5 py-1.5 rounded-xl bg-theme-light text-theme text-xs font-bold hover:opacity-80 transition">➕ เพิ่มห้อง</button>
+            <button type="button" onclick="closeMobileSidebar()" aria-label="ปิดเมนูห้องเรียน"
+              class="lg:hidden w-10 h-10 rounded-xl bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 active:scale-95 flex items-center justify-center text-2xl font-bold leading-none transition">
+              &times;
+            </button>
           </div>
         </div>
         <div id="courseNavList" class="space-y-1.5"></div>
@@ -3581,9 +3584,109 @@ function confirmDeleteCourse(courseId) {
       updateDirtyUI();
     }
 
+    function closeMobileSidebar() {
+      const sidebar = document.getElementById('courseSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (sidebar) {
+        sidebar.style.transform = '';
+        sidebar.classList.add('-translate-x-full');
+      }
+      if (backdrop) {
+        backdrop.style.opacity = '';
+        backdrop.classList.add('hidden');
+      }
+    }
+
     function toggleMobileSidebar() {
-      document.getElementById('courseSidebar').classList.toggle('-translate-x-full');
-      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+      const sidebar = document.getElementById('courseSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!sidebar || !backdrop) return;
+      sidebar.style.transform = '';
+      backdrop.style.opacity = '';
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function initMobileSidebarSwipe() {
+      const sidebar = document.getElementById('courseSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!sidebar || !backdrop) return;
+
+      let startX = 0;
+      let startY = 0;
+      let startTime = 0;
+      let currentDx = 0;
+      let isHorizontal = null;
+      let tracking = false;
+
+      const onTouchStart = (e) => {
+        if (window.innerWidth >= 1024) return;
+        if (sidebar.classList.contains('-translate-x-full')) return;
+        if (!e.touches || e.touches.length !== 1) return;
+
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        startTime = Date.now();
+        currentDx = 0;
+        isHorizontal = null;
+        tracking = true;
+      };
+
+      const onTouchMove = (e) => {
+        if (!tracking || !e.touches || e.touches.length !== 1) return;
+
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (isHorizontal === null) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          isHorizontal = Math.abs(dx) > Math.abs(dy);
+          if (isHorizontal && dx < 0) {
+            sidebar.classList.remove('transition-transform', 'duration-200');
+          }
+        }
+
+        if (!isHorizontal) return;
+
+        if (dx < 0) {
+          e.preventDefault();
+          const width = sidebar.offsetWidth || 288;
+          currentDx = Math.max(-width, dx);
+          sidebar.style.transform = 'translateX(' + currentDx + 'px)';
+          const ratio = Math.max(0, 1 - Math.abs(currentDx) / width);
+          backdrop.style.opacity = String(ratio);
+        }
+      };
+
+      const onTouchEnd = () => {
+        if (!tracking) return;
+        tracking = false;
+
+        sidebar.classList.add('transition-transform', 'duration-200');
+
+        if (isHorizontal && currentDx < 0) {
+          const elapsed = Math.max(1, Date.now() - startTime);
+          const velocity = Math.abs(currentDx) / elapsed;
+          const width = sidebar.offsetWidth || 288;
+
+          // ปัดเกิน 25% ของความกว้างเมนู หรือสะบัดนิ้วเร็วๆ -> ปิดเมนู
+          if (Math.abs(currentDx) > width * 0.25 || (velocity > 0.35 && Math.abs(currentDx) > 25)) {
+            closeMobileSidebar();
+            return;
+          }
+        }
+
+        // หากปัดไม่ถึงเกณฑ์ จะดีดกลับมาเปิดตามเดิม
+        sidebar.style.transform = '';
+        backdrop.style.opacity = '';
+      };
+
+      [sidebar, backdrop].forEach(el => {
+        el.addEventListener('touchstart', onTouchStart, { passive: true });
+        el.addEventListener('touchmove', onTouchMove, { passive: false });
+        el.addEventListener('touchend', onTouchEnd, { passive: true });
+        el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+      });
     }
 
     function getCourseById(cid) {
@@ -5014,6 +5117,7 @@ let copySourceTaskId = '';
 window.addEventListener('DOMContentLoaded', function() {
   updateLiveClock();
   setInterval(updateLiveClock, 1000);
+  initMobileSidebarSwipe();
   initPortal();
 });
   </script>
