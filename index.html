@@ -4284,10 +4284,12 @@ let copySourceTaskId = '';
           const hasDuplicate = (teacherState.assignments || []).some(
             a => a.courseId === c.courseId && a.title.trim() === task.title.trim()
           );
+          // ติ๊กเลือกอัตโนมัติเฉพาะห้องที่เรียนวิชาเดียวกันและยังไม่มีงานชื่อซ้ำ
+          const autoChecked = isSameSubject && !hasDuplicate ? 'checked' : '';
           return `
             <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-gray-200 hover:border-sky-300 cursor-pointer transition">
               <div class="flex items-center gap-2.5 min-w-0">
-                <input type="checkbox" value="${escapeHtml(c.courseId)}" data-same-subject="${isSameSubject ? '1' : '0'}"
+                <input type="checkbox" value="${escapeHtml(c.courseId)}" data-same-subject="${isSameSubject ? '1' : '0'}" ${autoChecked}
                   onchange="updateCopyTargetCount()" class="copy-course-cb w-4 h-4 rounded accent-sky-600 shrink-0">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-gray-800 truncate">${escapeHtml(c.room)} • วิชา${escapeHtml(c.subject)}</div>
@@ -4326,33 +4328,86 @@ let copySourceTaskId = '';
         return;
       }
 
+      const sourceTask = (teacherState.assignments || []).find(a => a.taskId === copySourceTaskId);
+      if (!sourceTask) return;
+
       const options = {
         createdAt: document.getElementById('copyCreatedAt').value,
         dueDate: document.getElementById('copyDueDate').value,
         status: document.getElementById('copyStatus').value
       };
 
+      // Optimistic UI: เพิ่มงานเข้าหน่วยความจำทันทีและปิดหน้าต่าง ไม่ต้องรอหน้าโหลดค้าง
+      const isMaterial = sourceTask.taskType === 'material';
+      const coursesMap = {};
+      (teacherState.courses || []).forEach(c => { coursesMap[c.courseId] = c; });
+
+      const tempPrefix = 'TEMP_COPY_' + Date.now() + '_';
+      const tempIds = [];
+      const tempAssignments = [];
+      targetCourseIds.forEach((cid, idx) => {
+        const c = coursesMap[cid];
+        if (!c) return;
+        const tempId = tempPrefix + idx;
+        tempIds.push(tempId);
+        tempAssignments.push({
+          ...sourceTask,
+          taskId: tempId,
+          courseId: c.courseId,
+          room: c.room,
+          subject: c.subject,
+          createdAt: options.createdAt,
+          dueDate: isMaterial ? '' : options.dueDate,
+          status: isMaterial ? 'เผยแพร่' : options.status
+        });
+      });
+
+      teacherState.assignments = (teacherState.assignments || []).concat(tempAssignments);
       closeModal('copyAssignmentModal');
-      showLoading(true, 'กำลังคัดลอกงานไปยัง ' + targetCourseIds.length + ' ห้อง...');
+      renderAssignmentsSection();
+
+      // แจ้งสถานะแบบ Toast มุมขวาบน (ไม่บล็อกการใช้งานหน้าจอ)
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'info',
+        title: 'กำลังบันทึกการคัดลอกไปยัง ' + targetCourseIds.length + ' ห้อง...',
+        showConfirmButton: false,
+        timer: 10000
+      });
+
       google.script.run
         .withSuccessHandler(function(res) {
-          applyTeacherDelta(res);
-          showLoading(false);
+          const tempSet = new Set(tempIds);
+          const merged = (teacherState.assignments || [])
+            .filter(a => !tempSet.has(a.taskId))
+            .concat(res.createdAssignments || []);
+
+          applyTeacherDelta({
+            version: res.version,
+            assignments: merged
+          });
+
           Swal.fire({
+            toast: true,
+            position: 'top-end',
             icon: 'success',
-            title: 'คัดลอกงานเรียบร้อย! 📋',
-            text: 'ส่งงานไปยังห้องเรียนปลายทาง ' + (res.copiedCount || targetCourseIds.length) + ' ห้องแล้ว',
-            timer: 1600,
-            showConfirmButton: false
+            title: 'คัดลอกงานไป ' + (res.copiedCount || targetCourseIds.length) + ' ห้องเรียบร้อย! 📋',
+            showConfirmButton: false,
+            timer: 2200
           });
         })
         .withFailureHandler(function(err) {
-          showLoading(false);
-          Swal.fire('คัดลอกไม่สำเร็จ', err.message || 'เกิดข้อผิดพลาด', 'error');
+          // หากบันทึกไม่สำเร็จ ย้อนกลับรายการชั่วคราวทันที
+          const tempSet = new Set(tempIds);
+          teacherState.assignments = (teacherState.assignments || []).filter(a => !tempSet.has(a.taskId));
+          renderAssignmentsSection();
+
+          Swal.fire('คัดลอกไม่สำเร็จ', err.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง', 'error');
         })
         .copyAssignmentToCourses(activeTeacherId, teacherPin, copySourceTaskId, targetCourseIds, options);
     }
-    
+
     // ---------- หน้าต่างเช็กการส่งงาน & ให้คะแนน (submissionCheckModal) ----------
     function openSubmissionCheckModal(encodedTaskId) {
       activeSubTaskId = decodeURIComponent(encodedTaskId);
