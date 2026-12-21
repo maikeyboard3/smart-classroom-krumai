@@ -1191,6 +1191,70 @@ body.dark-mode thead .sticky-name-col {
     </div>
   </div>
 
+<!-- Modal: คัดลอกงาน / สื่อการสอนไปห้องอื่น -->
+  <div id="copyAssignmentModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="bg-sky-600 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">📋 คัดลอกงาน / สื่อการสอนไปห้องอื่น</h3>
+          <p class="text-xs text-sky-100">คัดลอกรายละเอียด ลิงก์ และสื่อการสอนทั้งหมดไปยังห้องที่เลือก</p>
+        </div>
+        <button onclick="closeModal('copyAssignmentModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <form onsubmit="handleCopyAssignment(event)" class="p-5 space-y-4 overflow-y-auto">
+        <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-theme-soft space-y-1">
+          <p class="text-[11px] font-semibold text-gray-500">งานต้นฉบับ:</p>
+          <p id="copySourceTitle" class="text-sm font-bold text-gray-800">-</p>
+          <p id="copySourceMeta" class="text-xs text-theme">-</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold text-gray-700">เลือกห้องเรียนปลายทาง *</label>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="selectCopyCourses('sameSubject')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold border border-sky-200">
+                📚 เฉพาะวิชาเดียวกัน
+              </button>
+              <button type="button" onclick="selectCopyCourses('all')" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-semibold">
+                ☑️ ทั้งหมด
+              </button>
+              <button type="button" onclick="selectCopyCourses('none')" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-500 text-[11px] font-semibold">
+                ✖️ ล้าง
+              </button>
+            </div>
+          </div>
+          <div id="copyCourseCheckboxList" class="space-y-1.5 max-h-52 overflow-y-auto p-2 rounded-2xl border border-gray-200 bg-gray-50/60"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs text-gray-600 mb-1">วันที่สั่ง / เผยแพร่</label>
+            <input id="copyCreatedAt" type="date" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-xs">
+          </div>
+          <div id="copyDueDateBox">
+            <label class="block text-xs text-gray-600 mb-1">กำหนดส่งห้องใหม่</label>
+            <input id="copyDueDate" type="date" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-xs">
+          </div>
+          <div id="copyStatusBox">
+            <label class="block text-xs text-gray-600 mb-1">สถานะ</label>
+            <select id="copyStatus" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-xs bg-white">
+              <option value="เปิดรับงาน">เปิดรับงาน</option>
+              <option value="ปิดรับแล้ว">ปิดรับแล้ว</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="closeModal('copyAssignmentModal')" class="px-4 py-2 rounded-xl border text-gray-600 text-sm">ยกเลิก</button>
+          <button id="btnConfirmCopyAssignment" type="submit" class="px-5 py-2 rounded-xl btn-theme text-sm font-semibold shadow">
+            📋 คัดลอกไป (<span id="copyTargetCount">0</span> ห้อง)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
   <!-- Modal 7: เช็กการส่งงานและให้คะแนนรายชิ้น -->
   <div id="submissionCheckModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -1865,12 +1929,12 @@ function clearPortalLocalCache(tid) {
     }
 
     function isAnyModalOpen() {
-  const modals = ['studentModal', 'passwordManagerModal', 'studentSettingsModal', 'displaySettingsModal', 'studentAvatarModal', 'assignmentModal', 'submissionCheckModal', 'mediaPreviewModal', 'reportModal', 'settingsModal', 'addCourseModal', 'excelSyncGuideModal', 'registerTeacherModal'];
-  return modals.some(id => {
-    const el = document.getElementById(id);
-    return el && !el.classList.contains('hidden');
-  });
-}
+      const modals = ['studentModal', 'passwordManagerModal', 'studentSettingsModal', 'displaySettingsModal', 'studentAvatarModal', 'assignmentModal', 'copyAssignmentModal', 'submissionCheckModal', 'mediaPreviewModal', 'reportModal', 'settingsModal', 'addCourseModal', 'excelSyncGuideModal', 'registerTeacherModal'];
+      return modals.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
 
     function updateSyncBadge(role, customText) {
       const el = document.getElementById(role === 'teacher' ? 'teaSyncStatus' : 'stuSyncStatus');
@@ -4030,6 +4094,7 @@ function handleScoreKeydown(e, field) {
               <span class="text-gray-500">${isMaterial ? `📅 เผยแพร่: <strong>${escapeHtml(t.createdAt || '-')}</strong>` : `📅 ส่งภายใน: <strong>${escapeHtml(t.dueDate || '-')}</strong>`}</span>
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${!isMaterial ? `<button type="button" onclick="openSubmissionCheckModal('${key}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold">✅ ตรวจงาน / เช็กส่ง</button>` : ''}
+                <button type="button" onclick="openCopyAssignmentModal('${key}')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 font-medium">📋 คัดลอกไปห้องอื่น</button>
                 <button type="button" onclick="openAssignmentModal('${key}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 font-medium">✏️ แก้ไข</button>
                 <button type="button" onclick="confirmDeleteAssignment('${key}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600">🗑️</button>
               </div>
@@ -4185,6 +4250,109 @@ function handleScoreKeydown(e, field) {
       });
     }
 
+let copySourceTaskId = '';
+
+    function openCopyAssignmentModal(encodedTaskId) {
+      const tid = decodeURIComponent(encodedTaskId);
+      const task = (teacherState.assignments || []).find(item => item.taskId === tid);
+      if (!task) return;
+
+      copySourceTaskId = task.taskId;
+      const isMaterial = task.taskType === 'material';
+      const mediaCount = Array.isArray(task.media) ? task.media.length : (task.link ? 1 : 0);
+
+      document.getElementById('copySourceTitle').textContent = task.title;
+      document.getElementById('copySourceMeta').textContent =
+        `${task.room} • วิชา${task.subject} • ` +
+        (isMaterial ? '📚 สื่อการสอน' : `${task.category} (${task.maxScore} คะแนน)`) +
+        (mediaCount > 0 ? ` • แนบสื่อ ${mediaCount} รายการ` : '');
+
+      document.getElementById('copyCreatedAt').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('copyDueDate').value = task.dueDate || '';
+      document.getElementById('copyStatus').value = task.status || 'เปิดรับงาน';
+      document.getElementById('copyDueDateBox').classList.toggle('hidden', isMaterial);
+      document.getElementById('copyStatusBox').classList.toggle('hidden', isMaterial);
+
+      const otherCourses = (teacherState.courses || []).filter(c => c.courseId !== task.courseId);
+      const listEl = document.getElementById('copyCourseCheckboxList');
+
+      if (!otherCourses.length) {
+        listEl.innerHTML = '<p class="text-xs text-gray-400 text-center py-4">ยังไม่มีห้องเรียนอื่นในระบบ กรุณาเพิ่มห้องเรียนใหม่ก่อนครับ</p>';
+      } else {
+        listEl.innerHTML = otherCourses.map(c => {
+          const isSameSubject = c.subject.trim() === task.subject.trim();
+          const hasDuplicate = (teacherState.assignments || []).some(
+            a => a.courseId === c.courseId && a.title.trim() === task.title.trim()
+          );
+          return `
+            <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-gray-200 hover:border-sky-300 cursor-pointer transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <input type="checkbox" value="${escapeHtml(c.courseId)}" data-same-subject="${isSameSubject ? '1' : '0'}"
+                  onchange="updateCopyTargetCount()" class="copy-course-cb w-4 h-4 rounded accent-sky-600 shrink-0">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-gray-800 truncate">${escapeHtml(c.room)} • วิชา${escapeHtml(c.subject)}</div>
+                  ${isSameSubject ? '<span class="text-[10px] text-sky-600 font-medium">วิชาเดียวกัน</span>' : '<span class="text-[10px] text-gray-400">ต่างรายวิชา</span>'}
+                </div>
+              </div>
+              ${hasDuplicate ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 shrink-0">มีชื่องานนี้แล้ว</span>' : ''}
+            </label>`;
+        }).join('');
+      }
+
+      updateCopyTargetCount();
+      openModal('copyAssignmentModal');
+    }
+
+    function selectCopyCourses(mode) {
+      document.querySelectorAll('.copy-course-cb').forEach(cb => {
+        if (mode === 'all') cb.checked = true;
+        else if (mode === 'none') cb.checked = false;
+        else if (mode === 'sameSubject') cb.checked = cb.dataset.sameSubject === '1';
+      });
+      updateCopyTargetCount();
+    }
+
+    function updateCopyTargetCount() {
+      const checkedCount = document.querySelectorAll('.copy-course-cb:checked').length;
+      const countEl = document.getElementById('copyTargetCount');
+      if (countEl) countEl.textContent = checkedCount;
+    }
+
+    function handleCopyAssignment(e) {
+      e.preventDefault();
+      const targetCourseIds = Array.from(document.querySelectorAll('.copy-course-cb:checked')).map(cb => cb.value);
+      if (!targetCourseIds.length) {
+        Swal.fire('ยังไม่ได้เลือกห้อง', 'กรุณาติ๊กเลือกห้องเรียนปลายทางอย่างน้อย 1 ห้องครับ', 'warning');
+        return;
+      }
+
+      const options = {
+        createdAt: document.getElementById('copyCreatedAt').value,
+        dueDate: document.getElementById('copyDueDate').value,
+        status: document.getElementById('copyStatus').value
+      };
+
+      closeModal('copyAssignmentModal');
+      showLoading(true, 'กำลังคัดลอกงานไปยัง ' + targetCourseIds.length + ' ห้อง...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          applyTeacherDelta(res);
+          showLoading(false);
+          Swal.fire({
+            icon: 'success',
+            title: 'คัดลอกงานเรียบร้อย! 📋',
+            text: 'ส่งงานไปยังห้องเรียนปลายทาง ' + (res.copiedCount || targetCourseIds.length) + ' ห้องแล้ว',
+            timer: 1600,
+            showConfirmButton: false
+          });
+        })
+        .withFailureHandler(function(err) {
+          showLoading(false);
+          Swal.fire('คัดลอกไม่สำเร็จ', err.message || 'เกิดข้อผิดพลาด', 'error');
+        })
+        .copyAssignmentToCourses(activeTeacherId, teacherPin, copySourceTaskId, targetCourseIds, options);
+    }
+    
     // ---------- หน้าต่างเช็กการส่งงาน & ให้คะแนน (submissionCheckModal) ----------
     function openSubmissionCheckModal(encodedTaskId) {
       activeSubTaskId = decodeURIComponent(encodedTaskId);
